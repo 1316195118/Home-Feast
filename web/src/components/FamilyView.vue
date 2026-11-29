@@ -183,7 +183,7 @@ async function savePin() {
     <div class="section-head">
       <div>
         <h1 class="section-title">👨‍👩‍👧 家里的人</h1>
-        <div class="section-sub">每人一个身份，点菜、掌勺都算得清；不用注册、不填手机号</div>
+        <div class="section-sub">不用注册 · 不填手机号</div>
       </div>
       <button class="btn btn-primary" @click="openAdd">＋ 添加成员</button>
     </div>
@@ -219,7 +219,7 @@ async function savePin() {
     <div class="section-head">
       <div>
         <h2 class="section-title">🗓️ 最近谁做</h2>
-        <div class="section-sub">按记录里的掌勺与洗碗统计，只用于家庭内部玩笑，别当真</div>
+        <div class="section-sub">只用于家庭内部玩笑，别当真</div>
       </div>
     </div>
     <div v-if="state.members.length" class="panel heat-panel">
