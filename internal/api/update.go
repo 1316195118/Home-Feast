@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -97,8 +98,17 @@ func updateSources() []string {
 func fetchUpdateJSON(ctx context.Context, path, proxyURL string, dest any) error {
 	var lastErr error
 	firstErr := ""
+	// GitHub raw 的 CDN 不认 Cache-Control 请求头，只认 URL 上的 cache-buster。
+	// 刚发完版立即检查时，CDN 可能还缓存着旧 manifest，导致误报「已是最新版本」。
+	// 加时间戳 query 强制穿透，list 目录请求同样受益（path 已含查询则复用）。
+	cacheBusted := path
+	if strings.Contains(path, "?") {
+		cacheBusted += "&t=" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	} else {
+		cacheBusted += "?t=" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	}
 	for i, base := range updateSources() {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+path, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+cacheBusted, nil)
 		if err != nil {
 			lastErr = err
 			continue
