@@ -899,6 +899,25 @@
 .setting-row-inline .input { width: auto; flex: 1 1 200px; min-width: 0; }
 .setting-row-inline .btn { flex: none; }
 .setting-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; }
+/* 单按钮管理项用左右排：短名称在左、小控件在右，每项单独保存。
+   宽屏两栏卡片里卡片够宽，左右分节省垂直空间；窄屏(<860px)自动回退上下排。
+   复杂选择类（主题/配图/多按钮）不加此类，保持原样。 */
+@media (min-width: 861px) {
+  .setting-card.setting-row-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .setting-card.setting-row-layout > .setting-title { grid-column: 1; grid-row: 1; align-self: end; }
+  .setting-card.setting-row-layout > .setting-desc { grid-column: 1; grid-row: 2; align-self: start; }
+  .setting-card.setting-row-layout > .cuisine-manage-btn,
+  .setting-card.setting-row-layout > .setting-row { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+  /* 版本/关于卡多一行状态小字，与控制按钮同列堆叠 */
+  .setting-card.setting-row-layout > .setting-meta { grid-column: 2; grid-row: 1; align-self: end; margin-top: 0; padding-top: 0; }
+  .setting-card.setting-row-layout > .setting-meta ~ .cuisine-manage-btn { grid-row: 2; align-self: start; }
+}
 /* 外观：三个主题按钮固定一排等分，不再被「跟随系统」挤到第二行 */
 .theme-choices { flex-wrap: nowrap; }
 .theme-choices .btn {

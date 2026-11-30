@@ -1,31 +1,31 @@
 {
-  "version": "1.0.5.6",
-  "publishedAt": "2026-11-29T20:07:24",
-  "note": "**优化**\n- 精简家庭成员、历史记录、菜谱等页面的说明书式冗余小字，界面信息更清爽\n- 保留隐私承诺、行为定性、空状态引导等必要文案，避免一刀切\n\n**新增**\n- 在产品文档中加入界面自解释原则与文案约定，约束后续界面设计不再堆砌冗余说明",
+  "version": "1.0.5.7",
+  "publishedAt": "2026-11-30T22:14:38",
+  "note": "**优化**\n- 设置页单按钮管理项改为左右排布局：短名称在左、操作按钮在右，宽屏更紧凑；窄屏自动回退上下排\n- 复杂选择类设置项保持原布局，避免控件拥挤",
   "files": {
     "amd64": {
       "name": "menu-linux-amd64",
-      "sha256": "472571a54079a670619b9901cfd42e5570cc698cf9728a13287f8557ab4135bd",
+      "sha256": "f1bf5242535c702ff1938ddb0e536fb48240bf677ac54b856578cd372536896d",
       "size": 20353184,
       "gz": "menu-linux-amd64.gz",
-      "gzSha256": "80f69742175e7b2cadb9bbc72492cde964113fc87c4704c26b3924ac37cfeb7e",
-      "gzSize": 13972958
+      "gzSha256": "724f180a046af253668d15434d3d0c94eb790cca416d0650472ac2a0214ed875",
+      "gzSize": 13973446
     },
     "arm64": {
       "name": "menu-linux-arm64",
-      "sha256": "038df4a496a474e9b3a68c166c4b4bae3ec2446505dd1d222d8c74d6332f7508",
+      "sha256": "dab08ae51b42e8dbc9caa316490728d00a6ae1edeeea40c2b0bf3aef9dbb84ae",
       "size": 19595424,
       "gz": "menu-linux-arm64.gz",
-      "gzSha256": "6cdae73748de4c6c2c246a743fd11606353ff7fb7a5bce0c9deccc71aa3c6090",
-      "gzSize": 13561629
+      "gzSha256": "31b11ddcb5132c1e9415a2f693c085a7b3ac8b6f9371700256489a2c1242b041",
+      "gzSize": 13562271
     },
     "armv7": {
       "name": "menu-linux-armv7",
-      "sha256": "95636308f68202f9baa4e35d34257226743e1ad1085de7b0e01fb02af5093660",
+      "sha256": "7d4ef54fa4d7079742735a8944939398c69874ceda04c9c233a5b643d8debe82",
       "size": 20054176,
       "gz": "menu-linux-armv7.gz",
-      "gzSha256": "c504d3863921910d6f16c76a30ff99bb7d8c5cd97f8483ed636b35a8dd877332",
-      "gzSize": 13783556
+      "gzSha256": "1eafe790cf2309bad0a93823a4433830533463a3dc48dcbd9a6c709c02654fc0",
+      "gzSize": 13783704
     }
   }
 }

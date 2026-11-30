@@ -753,7 +753,7 @@ async function saveRoster() {
         </div>
       </div>
 
-          <div class="setting-card sc-roster">
+          <div class="setting-card setting-row-layout sc-roster">
         <div class="setting-title">
           📅 每周掌勺排班
           <span class="tag setting-title-tag" :class="rosterEnabled ? 'tag-green' : ''">
@@ -771,7 +771,7 @@ async function saveRoster() {
         </button>
       </div>
 
-          <div class="setting-card sc-meals">
+          <div class="setting-card setting-row-layout sc-meals">
         <div class="setting-title">🕐 用餐时段</div>
         <p class="setting-desc">
           给每一餐起名字、定收起时间；过了时间，今天这一餐的菜会自动从今日菜单收起，历史记录仍保留。
@@ -803,7 +803,7 @@ async function saveRoster() {
         </header>
 
         <div class="settings-section-grid settings-display-grid">
-          <div class="setting-card sc-cuisine">
+          <div class="setting-card setting-row-layout sc-cuisine">
         <div class="setting-title">🍽️ 菜系显示</div>
         <p class="setting-desc">
           选择菜谱里显示哪些菜系 <HelpTip text="关掉的菜系在分类栏和「全部」里都不再出现，想看回来随时打开；用 ↑↓ 调整它们在顶部的顺序。" />
@@ -878,7 +878,7 @@ async function saveRoster() {
         </header>
 
         <div class="settings-section-grid settings-data-grid">
-          <div class="setting-card sc-access">
+          <div class="setting-card setting-row-layout sc-access">
         <div class="setting-title">
           🔒 访问口令
           <span class="tag setting-title-tag" :class="state.accessRequired ? 'tag-green' : ''">
@@ -1034,7 +1034,7 @@ async function saveRoster() {
         </button>
       </div>
 
-          <div class="setting-card sc-version">
+          <div class="setting-card setting-row-layout sc-version">
         <div class="setting-title">
           📋 版本更新
           <span class="tag setting-title-tag">v{{ state.version }}</span>
@@ -1047,7 +1047,7 @@ async function saveRoster() {
         </button>
       </div>
 
-          <div class="setting-card sc-about">
+          <div class="setting-card setting-row-layout sc-about">
         <div class="setting-title">🎨 关于与版权</div>
         <p class="setting-desc">插画由 AI 生成，文案自写，源码 MIT；未用第三方图库或模板。</p>
         <div class="setting-meta tiny muted">Go + Vue 3 · 单文件服务端 · 数据全在本地</div>
