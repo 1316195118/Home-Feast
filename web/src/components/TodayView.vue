@@ -98,7 +98,13 @@ const noteText = ref(state.plan.note || '')
 const noteSaved = ref(false)
 const noteDirty = computed(() => noteText.value !== (state.plan.note || ''))
 let noteTimer = null
+// 顶栏分享图标通过事件通知今日页打开分享弹窗（分享状态在本组件内）
+function onTopShare() {
+  if (orders.value.length) shareOpen.value = true
+}
+if (typeof window !== 'undefined') window.addEventListener('fm:share', onTopShare)
 onUnmounted(() => {
+  window.removeEventListener('fm:share', onTopShare)
   clearTimeout(noteTimer)
   cancelPress() // 长按 480ms 定时器也要清掉，否则卸载后仍会震动并弹菜单
 })
@@ -475,7 +481,7 @@ async function surprise() {
 
 async function quickOrder(dish, event) {
   if (isPicked(dish)) {
-    actions.toast('这道已经在今日菜单啦', 'warn')
+    actions.toast('这道菜已经在今日菜单里啦', 'warn')
     return
   }
   const rect = event?.currentTarget?.getBoundingClientRect?.()
@@ -530,8 +536,9 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
         {{ doneCount ? `已上桌 ${doneCount} 道，` : '' }}{{ orders.length ? `已点 ${orders.length} 道，就等开饭啦` : '从 237 道家常菜里挑一桌，实时看到谁点了什么' }}
       </p>
       <div class="hero-actions">
-        <button class="btn btn-primary" type="button" @click="state.tab = 'menu'">
-          {{ orders.length ? '再加一道菜' : '开始点这顿饭' }}
+        <!-- 空菜单时主按钮直接滚到推荐，一键点菜；已有菜时跳菜谱继续加 -->
+        <button class="btn btn-primary" type="button" @click="orders.length ? (state.tab = 'menu') : showSuggestions()">
+          {{ orders.length ? '再加一道菜' : '今天吃啥 · 一键点' }}
         </button>
         <button class="btn btn-soft" type="button" @click="showSuggestions">看看推荐</button>
       </div>
@@ -619,10 +626,6 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
             ><span v-if="state.busy > 0" class="btn-spinner btn-spinner-light" aria-hidden="true" />{{ state.busy > 0 ? '标记中…' : '✅ 全部上桌' }}</button>
             <button
               class="btn btn-soft btn-sm" :disabled="!orders.length"
-              @click="shareOpen = true"
-            >📤 分享</button>
-            <button
-              class="btn btn-soft btn-sm" :disabled="!orders.length"
               @click="timelineOpen = true"
             >⏱ 做饭时间线</button>
             <button class="btn btn-soft btn-sm" @click="shoppingOpen = true">🛒 购物清单</button>
@@ -702,7 +705,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
         <div v-else class="empty">
           <span class="empty-icon">🥢</span>
           <p>{{ selectedDayLabel }}{{ selectedMealName ? `的${selectedMealName}` : '' }}还没人点菜，去菜谱挑几道吧</p>
-          <button class="btn btn-primary btn-sm" @click="state.tab = 'menu'">开始点这顿饭</button>
+          <button class="btn btn-primary btn-sm" @click="showSuggestions">看看今天吃啥</button>
         </div>
       </div>
 

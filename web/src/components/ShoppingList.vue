@@ -1,4 +1,5 @@
 <script setup>
+import { roundRect } from '../canvas-image'
 import { inject, computed, ref } from 'vue'
 import {
   applyPantryStock, dishServings, normalizeIngredient, scaleIngredients,
@@ -167,15 +168,6 @@ const preview = ref('')
 const previewHeight = ref(0)
 const FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
 
 function buildImage() {
   // 清单图只画已勾选的项：没勾的就是不打算买的，不进图片
@@ -365,7 +357,7 @@ function buildImage() {
       </div>
       <div v-if="preview" class="shopping-preview">
         <img :src="preview" :alt="previewAlt" width="1440" :height="previewHeight" loading="lazy" decoding="async" />
-        <div class="shopping-preview-hint">📱 可直接「分享到微信」；微信内不能弹出分享面板时，长按图片发送给家人</div>
+        <div class="shopping-preview-hint">📱 点「分享到微信」直接发给家人；微信内受限时可长按图片发送</div>
       </div>
     </div>
   </div>

@@ -40,6 +40,12 @@ const showVersionModal = ref(false)
 const versionRoot = ref(null)
 const changelog = ref([])
 const changelogLoading = ref(false)
+// 历史版本多达 50+，一次全铺开像刷屏。默认只显示最近 12 个，想翻旧账再展开。
+const showAllVersions = ref(false)
+const RECENT_VERSIONS = 12
+const visibleChangelog = computed(() =>
+  showAllVersions.value ? changelog.value : changelog.value.slice(0, RECENT_VERSIONS)
+)
 useModalBehavior(() => { showVersionModal.value = false }, versionRoot, showVersionModal)
 const KIND_CLASS = { 新增: 'k-add', 修复: 'k-fix', 优化: 'k-opt' }
 const kindClass = (kind) => KIND_CLASS[kind] || 'k-opt'
@@ -143,7 +149,7 @@ const updateVisualState = computed(() => {
   if (updateApplying.value) return 'working'
   if (updateChecking.value) return 'checking'
   if (updateInfo.value.available) return 'available'
-  if (updateMsg.value.startsWith('已是最新')) return 'success'
+  if (updateMsg.value.startsWith('已是最新版本')) return 'success'
   return 'idle'
 })
 const updateStatusLabel = computed(() => ({
@@ -167,7 +173,7 @@ const updateTagText = computed(() => {
   if (updateApplying.value) return `${updateProgress.value}%`
   if (updateChecking.value) return '检查中'
   if (updateInfo.value.available) return `发现 v${updateInfo.value.latest}`
-  if (updateVisualState.value === 'success') return '已是最新'
+  if (updateVisualState.value === 'success') return '已是最新版本'
   return `当前 v${state.version}`
 })
 const updateTagClass = computed(() => {
@@ -286,7 +292,7 @@ async function doUpdate(force = false) {
   const ok = await confirmDialog({
     title: force ? '强制重装' : '确认在线更新',
     message: force
-      ? `强制重新下载并安装 v${latest}（即使已是最新）。服务会中断几秒，数据不受影响。确认继续？`
+      ? `强制重新下载并安装 v${latest}（即使已是最新版本）。服务会中断几秒，数据不受影响。确认继续？`
       : `将当前 v${state.version} 更新到 v${latest}。更新时服务会短暂中断几秒，页面会自动重连。确认继续？`,
     confirmText: force ? '强制重装' : '立即更新', danger: true,
   })
@@ -968,11 +974,13 @@ async function saveRoster() {
           从 GitHub 拉取新版本，在容器内直接更新，菜和图片都不会动
           <HelpTip text="更新包带 SHA256 校验，下载后原子替换程序并原地重启，容器不会重建。若新版启动失败会自动回滚到旧版；检查更新默认每天自动做一次。" />
         </p>
-        <div v-if="noteLines.length" class="update-note">
+        <!-- 更新说明与「版本记录」弹窗的当前版本内容完全相同，不再逐条重复渲染。
+             这里只给一句摘要，详情统一去版本记录看（带版本号与日期）。 -->
+        <div v-if="noteLines.length" class="update-note update-note-brief">
           <span class="update-note-label">本次更新</span>
-          <div class="update-note-lines">
-            <div v-for="(line, i) in noteLines" :key="i">{{ line }}</div>
-          </div>
+          <button class="update-note-link" type="button" @click="openVersionModal">
+            v{{ state.version }} · 共 {{ noteLines.length }} 项改进，查看版本记录 ›
+          </button>
         </div>
         <div
           v-if="updateStatusVisible"
@@ -1157,7 +1165,7 @@ async function saveRoster() {
             <div class="version-list">
               <div v-if="changelogLoading" class="version-tip">读取中…</div>
               <div v-else-if="!changelog.length" class="version-tip">暂无更新记录</div>
-              <article v-for="(v, i) in changelog" :key="v.version" class="version-item" :class="{ 'is-current': i === 0 }">
+              <article v-for="(v, i) in visibleChangelog" :key="v.version" class="version-item" :class="{ 'is-current': i === 0 }">
                 <header class="version-head">
                   <span class="version-no">v{{ v.version }}</span>
                   <span class="version-date">{{ v.date }}</span>
@@ -1172,6 +1180,14 @@ async function saveRoster() {
               </article>
             </div>
 
+            <button
+              v-if="changelog.length > RECENT_VERSIONS"
+              class="version-more"
+              type="button"
+              @click="showAllVersions = !showAllVersions"
+            >
+              {{ showAllVersions ? '收起早期版本' : `展开更早的 ${changelog.length - RECENT_VERSIONS} 个版本` }}
+            </button>
             <div class="modal-foot">
               <button class="btn btn-primary btn-sm" @click="showVersionModal = false">知道了</button>
             </div>

@@ -53,7 +53,7 @@ const cuisineDist = computed(() => {
 
 <template>
   <section>
-    <div class="section-head">
+    <div class="section-head page-hero">
       <div>
         <h1 class="section-title">🗓️ 吃过什么</h1>
       </div>

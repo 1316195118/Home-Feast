@@ -65,6 +65,9 @@ func indexMetaFor(requested string, status int) indexPageMeta {
 			description: defaultIndexDescription,
 			canonical:   "/",
 			ogType:      "website",
+			// 主应用是带口令的私有家庭工具，不进搜索引擎索引。
+			// 只有 /privacy /terms 是公开页，允许索引。
+			noindex: true,
 		}
 	default:
 		return indexPageMeta{
@@ -176,8 +179,14 @@ func (s *Server) serveFrontend(w http.ResponseWriter, r *http.Request) {
 	// 直接写入 canonical / OG / Twitter，因此同一镜像换域名部署也无需重构建。
 	if name == "index.html" && bytes.Contains(asset.data, []byte("__SITE_URL__")) {
 		baseURL := publicBaseURL(r)
-		// baseURL + 路由 + 状态决定唯一渲染结果；同一镜像换域名时 key 自然不同。
-		key := baseURL + "\x00" + requested + "\x00" + strconv.Itoa(status)
+		// 只有白名单路由才按路径缓存；未知路径统一走固定 key。
+		// 原实现把用户可控的 requested 原样拼进 key，未认证攻击者连续请求
+		// /aaaa、/aaab……即可让 sync.Map 无限增长（每项 ~5KB × 3 份），内存耗尽。
+		cacheRoute := requested
+		if status != http.StatusOK || (requested != "" && requested != "privacy" && requested != "terms") {
+			cacheRoute = "404"
+		}
+		key := baseURL + "\x00" + cacheRoute + "\x00" + strconv.Itoa(status)
 		if hit, ok := s.indexCache.Load(key); ok {
 			asset = hit.(*staticAsset)
 		} else {
@@ -256,7 +265,7 @@ func (s *Server) serveSitemap(w http.ResponseWriter, r *http.Request) {
 	lastmod := time.Now().UTC().Format("2006-01-02")
 	body := `<?xml version="1.0" encoding="UTF-8"?>` +
 		`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
-		`<url><loc>` + base + `</loc><lastmod>` + lastmod + `</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>` +
+		// 根路径是带口令的私有主应用，不列入 sitemap；只列公开法律页。
 		`<url><loc>` + base + `/privacy</loc><lastmod>` + lastmod + `</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>` +
 		`<url><loc>` + base + `/terms</loc><lastmod>` + lastmod + `</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>` +
 		`</urlset>` + "\n"

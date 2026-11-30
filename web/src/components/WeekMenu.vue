@@ -1,4 +1,5 @@
 <script setup>
+import { roundRect } from '../canvas-image'
 import { inject, ref, computed } from 'vue'
 import { planWeekMenu, classifyDish } from '../utils'
 import { getRecipe } from '../recipes'
@@ -59,15 +60,6 @@ const shareText = computed(() => {
   return `家里吃点啥 · 本周菜单（${people.value} 人份）\n${lines.join('\n')}\n今天也要好好吃饭～`
 })
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
 function wrapLines(ctx, text, maxW) {
   const lines = []
   let line = ''

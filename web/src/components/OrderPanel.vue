@@ -2,6 +2,7 @@
 // 已下单抽屉：在菜谱页直接核对今天点了什么，不必回首页。
 import { ref, computed, inject } from 'vue'
 import { useModalBehavior } from '../modal'
+import { api } from '../api'
 import { friendlyDate, imageSize, normalizeMeals } from '../utils'
 import DishPhoto from './DishPhoto.vue'
 
@@ -30,6 +31,20 @@ const doneCount = computed(() => orders.value.filter((o) => o.done).length)
 const allMealKeys = computed(() => [...meals.value, { key: 'other', label: '其他', icon: '🍽️' }])
 function mealLabel(key) { return allMealKeys.value.find((m) => m.key === key) || { label: '其他', icon: '🍽️' } }
 function togglePick(key) { pick.value = pick.value === key ? '' : key }
+
+// 改餐别：只改餐次，不动菜品/点菜人/用量/备注。后端原子落盘。
+async function changeMeal(o, meal) {
+  if (!meal || meal === o.meal || pending(`meal:${o.id}`)) return
+  const prev = o.meal
+  o.meal = meal // 先反馈
+  try {
+    await api.setOrderMeal(state.plan.date, o.id, meal)
+    await actions.refresh()
+  } catch (err) {
+    o.meal = prev // 失败回滚
+    actions.toast(err?.message || '改餐次失败', 'error')
+  }
+}
 </script>
 
 <template>
@@ -61,8 +76,19 @@ function togglePick(key) { pick.value = pick.value === key ? '' : key }
               <div class="opr-meta tiny muted">
                 {{ o.userAvatar }} {{ o.userName }}
                 <span v-if="o.note"> · 「{{ o.note }}」</span>
-                <span v-else-if="!o.meal"> · {{ mealLabel(o.meal).label }}</span>
               </div>
+              <!-- 改餐次：只改早/中/晚，不影响这道菜本身 -->
+              <label class="opr-meal">
+                <span class="tiny muted">餐次</span>
+                <select
+                  class="opr-meal-select" :value="o.meal || 'other'"
+                  :disabled="pending(`meal:${o.id}`)"
+                  :aria-label="`改 ${o.dishName} 的餐次`"
+                  @change="changeMeal(o, $event.target.value)"
+                >
+                  <option v-for="m in meals" :key="m.key" :value="m.key">{{ m.icon }} {{ m.label }}</option>
+                </select>
+              </label>
             </div>
             <button
               class="icon-btn" :title="o.done ? '标记为没做' : '标记已上桌'"

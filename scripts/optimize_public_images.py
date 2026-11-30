@@ -25,8 +25,7 @@ BRAND_FILES = {
     "apple-touch-icon.png",
     "logo-192.png",
     "logo-512.png",
-    "icon-192.png",
-    "icon-512.png",
+    "logo-maskable-512.png",
 }
 
 

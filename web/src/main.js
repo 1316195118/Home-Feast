@@ -14,6 +14,15 @@ import './styles/legal.css'
 installRipple()
 installAudioUnlock() // 首次用户手势里解锁 AudioContext，音效才能自动播
 installTheme()       // 在挂载前定好主题，避免首屏闪一下白
+
+// iOS PWA 全屏检测：Safari 提供 navigator.standalone，Chrome 等用 display-mode。
+// 挂载前打标，让 CSS 能可靠地给顶栏留刘海安全区（媒体查询在旧 iOS 上不可靠）。
+try {
+  const standalone = window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches
+  if (standalone) document.body.classList.add('is-standalone')
+} catch { /* 老浏览器忽略 */ }
+
 createApp(App).mount('#app')
 
 // PWA：正式构建注册离线缓存；注册失败（非 HTTPS 局域网等）静默降级，不影响正常使用。

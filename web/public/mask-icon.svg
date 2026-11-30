@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Safari 固定标签页用的 alpha 蒙版：透明底、纯色剪影，不能用带不透明背景的 logo.svg -->
+  <path d="M24 20c-4-4 3-7 0-11M32 18c-4-4 4-7 0-11M39 21c-3-4 3-7 0-10" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M40 9 56 25M45 7 57 19" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M17 34c1-7 6-11 13-11s12 4 13 11Z" fill="#000"/>
+  <path d="M12 34h40c-1.5 12-8 17-20 17S13.5 46 12 34Z" fill="#000"/>
+</svg>

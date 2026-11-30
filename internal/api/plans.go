@@ -365,6 +365,37 @@ func (s *Server) toggleOrder(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, plan)
 }
 
+// setOrderMeal 只改已点菜的餐次（早/中/晚），不动菜品、点菜人、用量与备注。
+func (s *Server) setOrderMeal(w http.ResponseWriter, r *http.Request) {
+	date, ok := checkedDate(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		Meal string `json:"meal"`
+	}
+	if err := decodeBody(w, r, &in); err != nil {
+		jsonErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	meal := trimmed(in.Meal, 32)
+	// 与点菜接口一致：餐次以当前配置为准（名字和时间都能改，不能写死早/中/晚）
+	allowed := make(map[string]bool)
+	for _, m := range s.st.OrderLookup("", "").Meals {
+		allowed[m.Key] = true
+	}
+	if !allowed[meal] {
+		jsonErr(w, http.StatusBadRequest, "餐次不在已配置的用餐时段里，请刷新页面重试")
+		return
+	}
+	plan, err := s.st.SetOrderMeal(date, r.PathValue("orderId"), meal)
+	if err != nil {
+		jsonErr(w, http.StatusNotFound, err.Error())
+		return
+	}
+	jsonOK(w, plan)
+}
+
 func (s *Server) removeOrder(w http.ResponseWriter, r *http.Request) {
 	date, ok := checkedDate(w, r)
 	if !ok {

@@ -57,3 +57,40 @@ func TestPlanDutyArrays(t *testing.T) {
 		t.Fatalf("只设洗碗时掌勺应为空，实际 %v", got.ChefIDs)
 	}
 }
+
+// 按餐分工保存后必须真正落盘：曾出现写盘用的是旧 plan（s.planList()），
+// 内存与接口返回新值，重启后分工回退。这里用同目录重新 Open 模拟重启。
+func TestMealDutyPersistsAcrossReopen(t *testing.T) {
+	dir := t.TempDir()
+	cfg := filepath.Join(dir, "config")
+	st, err := Open(dir, cfg)
+	if err != nil {
+		t.Fatalf("打开存储失败: %v", err)
+	}
+	// 用真实成员 ID，避免启动 repair 把悬空引用清掉
+	var ids []string
+	for _, name := range []string{"甲", "乙", "丙"} {
+		m, err := st.AddMember(Member{Name: name, Avatar: "🙂"})
+		if err != nil {
+			t.Fatalf("加成员失败: %v", err)
+		}
+		ids = append(ids, m.ID)
+	}
+	chefs := []string{ids[0], ids[1]}
+	washers := []string{ids[2]}
+	if _, err := st.SavePlan("2026-03-03", PlanPatch{
+		DutyMeal: "dinner", ChefIDs: &chefs, DishwasherIDs: &washers,
+	}); err != nil {
+		t.Fatalf("写按餐分工失败: %v", err)
+	}
+	// 同目录重新打开（模拟进程重启后从磁盘加载）
+	st2, err := Open(dir, cfg)
+	if err != nil {
+		t.Fatalf("重新打开失败: %v", err)
+	}
+	dinner := st2.GetPlan("2026-03-03").MealDuties["dinner"]
+	if len(dinner.ChefIDs) != 2 || dinner.ChefIDs[0] != ids[0] ||
+		len(dinner.DishwasherIDs) != 1 || dinner.DishwasherIDs[0] != ids[2] {
+		t.Fatalf("重启后按餐分工丢失或错误: %+v", dinner)
+	}
+}

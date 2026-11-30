@@ -135,6 +135,7 @@ func New(st *store.Store, web fs.FS, envCode string, initialUpdate ...updateStat
 	api.HandleFunc("POST /api/plans/{date}/orders/batch", s.addOrders)
 	api.HandleFunc("PUT /api/plans/{date}/orders/batch", s.setOrdersDone)
 	api.HandleFunc("PUT /api/plans/{date}/orders/{orderId}", s.toggleOrder)
+	api.HandleFunc("PUT /api/plans/{date}/orders/{orderId}/meal", s.setOrderMeal)
 	api.HandleFunc("DELETE /api/plans/{date}/orders/{orderId}", s.removeOrder)
 
 	api.HandleFunc("PUT /api/settings", s.updateSettings)

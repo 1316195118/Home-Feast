@@ -180,7 +180,7 @@ async function savePin() {
 
 <template>
   <section>
-    <div class="section-head">
+    <div class="section-head page-hero">
       <div>
         <h1 class="section-title">👨‍👩‍👧 家里的人</h1>
         <div class="section-sub">不用注册 · 不填手机号</div>

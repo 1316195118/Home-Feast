@@ -1,8 +1,10 @@
 <script setup>
 import { reactive, provide, onMounted, onUnmounted, watch, ref, computed, defineAsyncComponent } from 'vue'
 import { api, setAccessCode, getClientId } from './api'
+import { usePullRefresh } from './pull-refresh'
 import TodayView from './components/TodayView.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import AddToHomeScreen from './components/AddToHomeScreen.vue'
 import BrandLogo from './components/BrandLogo.vue'
 import ViewLoading from './components/ViewLoading.vue'
 import ViewLoadError from './components/ViewLoadError.vue'
@@ -181,6 +183,10 @@ function navigatePublic(route, { replace = false } = {}) {
   const path = route === 'privacy' ? '/privacy' : route === 'terms' ? '/terms' : '/404'
   window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
   window.scrollTo(0, 0)
+}
+
+function emitShare() {
+  window.dispatchEvent(new CustomEvent('fm:share'))
 }
 
 function goTab(tab) {
@@ -426,6 +432,9 @@ async function refresh() {
     if (refreshAgain) requestRefresh(0)
   }
 }
+
+// 移动端下拉刷新：复用 refresh() 的并发去重，不额外发请求
+const pullRefresh = usePullRefresh(() => refresh())
 
 function replacePlanInState(plan) {
   if (!plan?.date) return false
@@ -701,7 +710,7 @@ const actions = {
     if (!result) return null
     const added = Number(result.added) || 0
     const skipped = Number(result.skipped) || 0
-    if (!added) toast('这些菜都已经在今日菜单里，或已从菜谱移除', 'warn')
+    if (!added) toast('这些菜已经在今日菜单里啦', 'warn')
     else if (skipped) toast(`加回 ${added} 道，${skipped} 道已存在或已移除`, 'success')
     else toast(`已把 ${added} 道菜一次性加回今天`, 'success')
     return result
@@ -1072,6 +1081,7 @@ function installRealtime() {
 }
 
 onMounted(() => {
+  pullRefresh.install()
   window.addEventListener('fm:locked', onLocked)
   window.addEventListener('hashchange', onHashChange)
   window.addEventListener('popstate', syncRouteFromLocation)
@@ -1084,6 +1094,7 @@ onMounted(() => {
   if (!publicRoute.value) startApp()
 })
 onUnmounted(() => {
+  pullRefresh.uninstall()
   window.removeEventListener('fm:locked', onLocked)
   window.removeEventListener('hashchange', onHashChange)
   window.removeEventListener('popstate', syncRouteFromLocation)
@@ -1111,6 +1122,22 @@ onUnmounted(() => {
       <div v-if="state.busy > 0" class="busy-bar" role="progressbar" aria-label="正在保存" />
     </Transition>
 
+    <!-- 移动端下拉刷新指示器：跟手位移，松手超过阈值才真正刷新 -->
+    <div
+      v-if="pullRefresh.pull.value > 0"
+      class="pull-indicator"
+      :class="`is-${pullRefresh.phase.value}`"
+      :style="{ transform: `translate(-50%, ${pullRefresh.pull.value}px)` }"
+      role="status" aria-live="polite"
+    >
+      <span class="pull-spinner" :class="{ 'is-spinning': pullRefresh.phase.value === 'refreshing' }">↻</span>
+      <span>{{
+        pullRefresh.phase.value === 'ready' ? '松开刷新' :
+        pullRefresh.phase.value === 'refreshing' ? '正在刷新…' :
+        pullRefresh.phase.value === 'done' ? '已刷新' : '继续下拉刷新'
+      }}</span>
+    </div>
+
     <!-- PWA 新版本就绪：点一下才刷新到新版本，不再需要手动强刷 -->
     <Transition name="update">
       <div v-if="updateReady" class="update-banner" role="status">
@@ -1131,6 +1158,12 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="top-actions">
+          <!-- 今日菜单分享：从内容区移到顶栏右上角，随时可点 -->
+          <button
+            v-if="state.ready && !isPublicPage && state.tab === 'today'"
+            class="top-icon-btn" type="button" aria-label="分享今日菜单" title="分享今日菜单"
+            @click="emitShare"
+          >📤</button>
           <div class="user-switch" v-if="state.ready">
             <span class="user-switch-label">我是</span>
             <select
@@ -1298,5 +1331,9 @@ onUnmounted(() => {
         @confirm="onConfirmOk" @extra="onConfirmExtra" @cancel="onConfirmCancel"
       />
     </Transition>
+
+    <!-- iOS Safari 首次访问时，引导用户把网页加到主屏幕（浏览器不允许 JS 直接触发）。
+         等选人完成、首屏就绪后再弹，避免与首次选人弹窗叠加。 -->
+    <AddToHomeScreen :ready="state.ready && !needsUserPick && !state.locked" />
   </div>
 </template>

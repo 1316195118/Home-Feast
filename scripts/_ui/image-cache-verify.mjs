@@ -76,7 +76,7 @@ for (let attempt = 0; attempt < 40; attempt++) {
 for (let attempt = 0; attempt < 60; attempt++) {
   const ready = await evaluate(`(async()=>{
     if (!('caches' in window)) return false;
-    const cache = await caches.open('fm-shell-v5');
+    const cache = await caches.open('fm-shell-v6');
     return (await cache.keys()).some((request) =>
       new URL(request.url).pathname.startsWith('/__thumb-bundle/')
     );
@@ -88,7 +88,7 @@ for (let attempt = 0; attempt < 60; attempt++) {
 const cached = await evaluate(`(async()=>{
   await fetch('/api/bootstrap', { cache: 'reload' });
   const keys = await caches.keys();
-  const cache = await caches.open('fm-shell-v5');
+  const cache = await caches.open('fm-shell-v6');
   const bundleRequest = (await cache.keys()).find((request) =>
     new URL(request.url).pathname.startsWith('/__thumb-bundle/')
   );
@@ -130,7 +130,7 @@ const offline = await evaluate(`(async()=>{
   };
 })()`, true)
 
-const pass = cached.keys.includes('fm-shell-v5') &&
+const pass = cached.keys.includes('fm-shell-v6') &&
   cached.imageCached &&
   !cached.apiCached &&
   offline.cacheHit &&

@@ -209,6 +209,12 @@ func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
 		// 口令允许符号与内部空格，但控制字符必须去掉：它无法通过 HTTP 头传输，
 		// 存进去等于设了一个谁都输不对的口令。
 		c := stripControl(strings.TrimSpace(*in.AccessCode))
+		// 空串 = 关闭口令；非空时与前端保持一致至少 4 字符，
+		// 否则绕过 UI 直接调 API 可设 1 字符弱口令。
+		if c != "" && len([]rune(c)) < 4 {
+			jsonErr(w, http.StatusBadRequest, "访问口令至少 4 个字符")
+			return
+		}
 		if len([]rune(c)) > 64 {
 			jsonErr(w, http.StatusBadRequest, "访问口令最多 64 个字符")
 			return

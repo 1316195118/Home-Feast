@@ -179,7 +179,7 @@ async function cacheThumbBundle(urls, run, signal) {
     let data = null
     let cache = null
     try {
-      cache = 'caches' in window ? await caches.open('fm-shell-v5') : null
+      cache = 'caches' in window ? await caches.open('fm-shell-v6') : null
       const hit = await cache?.match(cacheKey)
       if (hit) data = await hit.arrayBuffer()
     } catch {
@@ -452,7 +452,7 @@ async function addAllPicked() {
     if (!result) return
     const added = Number(result.added) || 0
     if (added) actions.toast(`已把 ${added} 道菜一次性加进今日菜单 🍽️`, 'success')
-    else actions.toast('这些菜已经在今日菜单里了', 'warn')
+    else actions.toast('这些菜已经在今日菜单里啦', 'warn')
   } finally {
     multiSet.value = new Set()
     multiMode.value = false
@@ -812,7 +812,7 @@ async function savePantry() {
 
 <template>
   <section>
-    <div class="section-head menu-head">
+    <div class="section-head menu-head page-hero">
       <div>
         <h1 class="section-title">📖 家里的菜谱</h1>
         <div class="section-sub">{{ state.dishes.length }} 道菜 · {{ state.cuisines.length }} 个菜系</div>

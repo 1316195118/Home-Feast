@@ -372,3 +372,37 @@ body.has-modal { overflow: hidden; }
     transform: none;
   }
 }
+
+/* ---------- 下拉刷新指示器 ---------- */
+.pull-indicator {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: var(--z-banner);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(120, 60, 40, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.pull-indicator.is-ready { background: var(--green-dark, #6a9b78); }
+.pull-indicator.is-done { background: var(--green-dark, #6a9b78); }
+.pull-spinner {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.pull-indicator.is-ready .pull-spinner { transform: rotate(180deg); }
+.pull-spinner.is-spinning { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pull-spinner.is-spinning { animation: none; }
+}

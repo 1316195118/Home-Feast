@@ -26,7 +26,7 @@ export const PAGE_META = {
   },
   privacy: {
     title: '隐私政策｜家里吃点啥',
-    description: '了解家里吃点啥会保存哪些家庭数据、数据存放在哪里、如何使用、如何导出删除，以及当前的第三方服务情况。',
+    description: '了解家里吃点啥会保存哪些家庭数据、数据存放在哪里、如何使用、如何导出删除，以及当前第三方服务情况。',
   },
   terms: {
     title: '服务条款｜家里吃点啥',
@@ -73,7 +73,7 @@ export function applyPageMeta(route, tab = 'today') {
   setMeta('name', 'description', meta.description)
   setMeta('property', 'og:title', meta.title)
   setMeta('property', 'og:description', meta.description)
-  setMeta('property', 'og:url', window.location.href)
+  setMeta('property', 'og:url', window.location.href.split('#')[0])
   setMeta('property', 'og:site_name', '家里吃点啥')
   setMeta('property', 'og:locale', 'zh_CN')
   setMeta('property', 'og:type', route === 'privacy' || route === 'terms' ? 'article' : 'website')

@@ -17,6 +17,14 @@
   background: var(--topbar-bg);
   border-bottom: 1px solid var(--line);
 }
+/* iOS PWA 全屏（添加到主屏）后，状态栏/刘海区域是透明的。
+   只在 standalone 模式下把顶栏顶部撑开安全区高度，普通 Safari 访问不受影响。
+   注意：只能给 .topbar 加 padding-top，不能用 transform/filter/backdrop-filter，
+   否则会破坏 .tabs 的 fixed 包含块（见上方注释）。 */
+@media (display-mode: standalone) {
+  .topbar { padding-top: env(safe-area-inset-top, 0px); }
+}
+body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 .topbar-inner {
   max-width: 1180px; margin: 0 auto;
   padding: 12px 22px;
@@ -36,6 +44,17 @@
 .brand-name { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.3; }
 .brand-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+/* 顶栏分享图标：44px 触控区，视觉与 user-switch 一致 */
+.top-icon-btn {
+  flex: none; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink-soft);
+  font-size: 1.1rem; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.top-icon-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
+.top-icon-btn:active { transform: scale(0.94); }
 .user-switch {
   display: flex; align-items: center; gap: 7px;
   min-width: 0; max-width: min(42vw, 280px);
@@ -48,8 +67,12 @@
 .user-switch-label { font-size: 0.78rem; color: var(--muted); }
 .user-switch select {
   border: 0; background: transparent; font-weight: 700; font-size: 0.88rem;
-  outline: none; padding: 5px 6px; min-height: 42px; cursor: pointer;
+  outline: none; padding: 5px 6px; min-height: 44px; cursor: pointer;
   width: 100%; min-width: 0; text-overflow: ellipsis;
+}
+/* 身份切换是关键控件：上面 outline:none 压过了全局 :focus-visible，键盘用户会失去焦点提示 */
+.user-switch select:focus-visible {
+  outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px;
 }
 
 .tabs {
@@ -80,6 +103,17 @@
 
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-gap); margin: var(--space-page) 0 var(--space-card); }
 .section-head:first-child { margin-top: 0; }
+/* 三个内页的页头统一成暖色食物风卡片，与今天页 today-hero 同款。
+   只加 class 不改 DOM 结构，.section-title 位置不变，布局审计断言不受影响。 */
+.section-head.page-hero {
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--hero-1) 0%, var(--hero-2) 55%, var(--hero-3) 100%);
+  box-shadow: var(--shadow-sm);
+}
+.section-head.page-hero .section-sub { color: var(--ink-soft); }
 .section-title { font-size: 1.12rem; font-weight: 800; }
 .section-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
@@ -2098,6 +2132,13 @@
   border-top: 1px solid var(--line);
 }
 .version-tip { padding: 18px 2px; font-size: 0.84rem; color: var(--muted); }
+/* 默认只列最近若干版本，避免 50+ 条更新像刷屏；想翻旧账再展开 */
+.version-more {
+  display: block; width: 100%; min-height: 40px; flex: none;
+  margin: 0; padding: 8px; border: 0; border-top: 1px solid var(--line);
+  background: transparent; color: var(--brand-dark);
+  font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
 .version-item { padding: 13px 2px; border-bottom: 1px solid var(--line); }
 .version-item:last-child { border-bottom: 0; }
 .version-item.is-current { background: var(--surface-soft); border-radius: var(--radius-sm); padding-left: 8px; padding-right: 8px; }
@@ -2197,224 +2238,32 @@
 }
 
 /* ---------- 写实 3D 冰箱：上双开门 + 下抽屉（法式对开门） ---------- */
-.fridge-stage { margin: 4px 0 14px; }
-.fridge-scene { overflow: visible; perspective: 1200px; perspective-origin: 50% 42%; display: flex; justify-content: center; padding: 8px 6px 4px; }
 /* 注意：这里不能用 filter（会压平 3D，导致开门动画在桌面端失效），阴影用 box-shadow 由子层承担 */
-.fridge { position: relative; width: min(100%, 380px); display: flex; flex-direction: column; gap: 5px;
-  transform: rotateX(3deg); }
-/* 高度跟着宽度走，窄屏不会把弹窗撑爆 */
-.fridge-upper { height: clamp(150px, 44%, 216px); }
-/* 上半：双开门 */
-.fridge-upper { position: relative; height: clamp(150px, 45vw, 216px); transform-style: preserve-3d; }
-.fridge-body {
-  position: absolute; inset: 0; border-radius: 13px; overflow: hidden;
-  background: linear-gradient(165deg, #f6f9f8, #dde7e5 72%, #c9d6d3);
-  border: 3px solid #b4c5c2;
-  box-shadow: inset 0 2px 6px rgba(255,255,255,.95), inset 0 -7px 14px rgba(60,80,75,.14),
-    0 14px 22px rgba(50,60,55,.2);
-}
-.fridge-top {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 3; height: 24px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: .62rem; font-weight: 800; letter-spacing: 1px; color: #5c7a76;
-  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(220,235,232,.32));
-  border-bottom: 1px solid rgba(140,170,165,.35);
-}
-.fridge-temp { color: #3d8fa0; }
-.fridge-cavity {
-  position: absolute; top: 24px; bottom: 6px; left: 8px; right: 8px;
-  background: linear-gradient(180deg, #f0f7f5, #e2eeeb);
-  box-shadow: inset 0 5px 12px rgba(60,90,85,.13);
-  display: flex; flex-direction: column; border-radius: 4px;
-}
-.fridge-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -8%, rgba(255,255,255,.95), transparent 62%); pointer-events: none; z-index: 1; border-radius: 4px; }
-.fridge-layer { position: relative; flex: 1; padding: 5px 8px 11px; z-index: 2; }
-.fridge-layer-label { font-size: .53rem; font-weight: 800; color: #93aaa6; letter-spacing: .5px; }
-.fridge-food-row { display: flex; align-items: flex-end; gap: 6px; height: calc(100% - 11px); flex-wrap: wrap; }
-.fridge-food { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  animation: fridge-drop .5s cubic-bezier(.2,1.3,.35,1) backwards; }
-.fridge-food.landed { animation: fridge-drop .8s cubic-bezier(.2,1.4,.35,1); }
 @keyframes fridge-drop {
   0% { transform: translateY(-38px) scale(.4) rotate(-16deg); opacity: 0; }
   62% { transform: translateY(4px) scale(1.14) rotate(4deg); opacity: 1; }
   100% { transform: none; opacity: 1; }
 }
-.fridge-food-name { font-size: .49rem; font-weight: 700; color: #44625e; white-space: nowrap; }
-.fridge-layer-empty { font-size: .6rem; color: #b7c8c4; margin: auto; }
-.fridge-food-more { font-size: .54rem; font-weight: 800; color: #6f8f8a; align-self: center; }
-.fridge-shelf {
-  position: absolute; bottom: 0; left: 4px; right: 4px; height: 6px; border-radius: 3px;
-  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(190,215,211,.86) 55%, rgba(140,170,166,.72));
-  box-shadow: 0 2px 4px rgba(60,80,75,.18), inset 0 1px 1px rgba(255,255,255,.9);
-}
-/* 双开门（只覆盖上半部） */
-.fridge-door {
-  position: absolute; top: 0; bottom: 0; width: 50%; padding: 0; border: 0; background: transparent;
-  cursor: pointer; transform-style: preserve-3d; backface-visibility: visible;
-  will-change: transform; transform: translateZ(0);
-  transition: transform .72s cubic-bezier(.3,.75,.3,1); z-index: 4;
-}
-.fridge-door-l { left: 0; transform-origin: left center; }
-.fridge-door-r { right: 0; transform-origin: right center; }
-/* 门自身带 perspective：单元素独立 3D，不依赖父级 preserve-3d，任何浏览器都生效 */
-.fridge-door-l.open { transform: perspective(900px) rotateY(-74deg); z-index: 6; }
-.fridge-door-r.open { transform: perspective(900px) rotateY(74deg); z-index: 6; }
-.fridge-door-l.open .door-face, .fridge-door-r.open .door-face { opacity: .9; }
-.door-face {
-  position: absolute; inset: 2px; border-radius: 11px;
-  background: linear-gradient(155deg, rgba(255,255,255,.72), rgba(226,238,236,.56));
-  border: 2px solid rgba(178,203,199,.9);
-  box-shadow: inset 0 1px 8px rgba(255,255,255,.9), 4px 6px 12px rgba(50,70,65,.16);
-  overflow: hidden;
-}
-.door-handle { position: absolute; top: 26%; width: 9px; height: 78px; border-radius: 6px;
-  background: linear-gradient(90deg, #a9bfbb, #f6fbf9 45%, #9fb8b3);
-  box-shadow: 2px 3px 6px rgba(0,0,0,.18); }
-.door-handle.l { right: 9px; } .door-handle.r { left: 9px; }
-.door-bin { position: absolute; left: 10px; right: 10px; bottom: 52px; height: 34px;
-  border-radius: 5px; background: rgba(255,255,255,.44); border: 1px solid rgba(160,190,185,.5); }
-.door-bin.b2 { bottom: 12px; height: 32px; }
-/* 下半：抽屉 */
-.fridge-lower { position: relative; height: clamp(78px, 24vw, 108px); transform-style: preserve-3d; }
-.drawer-body { border-radius: 11px; }
-.drawer-layer { padding: 5px 10px 8px; }
-.fridge-drawer {
-  position: absolute; inset: 0; padding: 0; border: 0; background: transparent;
-  cursor: pointer; z-index: 4; transform-style: preserve-3d;
-  backface-visibility: visible; will-change: transform; transform: translateZ(0);
-  transition: transform .55s cubic-bezier(.3,.8,.3,1);
-}
-.drawer-face {
-  position: absolute; inset: 2px; border-radius: 10px;
-  background: linear-gradient(160deg, rgba(255,255,255,.78), rgba(223,237,234,.62));
-  border: 2px solid rgba(178,203,199,.92);
-  box-shadow: inset 0 1px 8px rgba(255,255,255,.9), 3px 4px 10px rgba(50,70,65,.14);
-}
-.drawer-handle { position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-  width: 96px; height: 7px; border-radius: 5px;
-  background: linear-gradient(180deg, #f6fbf9, #a9bfbb); box-shadow: 0 2px 4px rgba(0,0,0,.16); }
-/* 抽屉拉开：向下抽出并轻微前倾 */
-.fridge-drawer.open { transform: translateY(58px) translateZ(18px) rotateX(6deg); z-index: 6; }
-/* 底部品牌条 */
-.fridge-foot { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center;
-  font-size: .48rem; font-weight: 900; letter-spacing: 3px; color: #a8bcb8; }
-.fridge-meta { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
-  margin-top: 22px; font-size: .76rem; font-weight: 600; color: var(--ink-soft); }
-.fridge-meta b { color: var(--brand); }
-.fridge-num { display: inline-block; animation: fridge-count .45s var(--ease-out); }
-@keyframes fridge-count { 0% { transform: scale(1.6); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
-.fridge-sep { color: var(--line-strong); }
-.fridge-tip { font-size: .66rem; color: var(--muted); }
-.fridge-openall { font-size: .66rem; font-weight: 800; color: var(--brand); background: var(--brand-soft);
-  border: 1px solid var(--brand); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
 @media (max-width: 560px) {
-  .fridge-scene { padding: 4px 2px 2px; perspective: 900px; }
-  .fridge { width: 100%; }
-  .fridge-upper { height: clamp(146px, 46vw, 190px); }
-  .fridge-lower { height: clamp(74px, 23vw, 96px); }
-  .fridge-food { transform: scale(.82); }
-  .fridge-food-row { gap: 4px; }
-  .fridge-food-name { font-size: .44rem; }
-  .fridge-layer { padding: 4px 6px 9px; }
-  .fridge-meta { margin-top: 16px; font-size: .72rem; gap: 5px; }
-  .fridge-door-l.open { transform: perspective(700px) rotateY(-70deg); }
-  .fridge-door-r.open { transform: perspective(700px) rotateY(70deg); }
   .pantry-art { min-height: 54px; }
   .pantry-art .food3d { transform: scale(1.25); }
 }
 @media (max-width: 380px) {
-  .fridge-upper { height: 138px; }
-  .fridge-lower { height: 70px; }
-  .fridge-food { transform: scale(.72); }
-  .fridge-food-row { gap: 3px; }
-  .fridge-door-l.open { transform: perspective(600px) rotateY(-66deg); }
-  .fridge-door-r.open { transform: perspective(600px) rotateY(66deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fridge-door, .fridge-drawer, .fridge-food, .fridge-num { transition: none; animation: none; }
-  .fridge-door-l.open, .fridge-door-r.open { transform: scaleX(.06); }
 }
 
 /* ---------- 冰箱增强：横向滚动 / 冷气 / 旋钮 / 分层角标 ---------- */
-.fridge-food-scroll {
-  overflow-x: auto; overflow-y: hidden;
-  margin: 0 -2px; padding: 2px 2px 4px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  /* 右侧渐隐提示还能右滑 */
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
-}
-.fridge-food-scroll::-webkit-scrollbar { display: none; }
-.fridge-food-row { flex-wrap: nowrap; justify-content: flex-start; }
-.fridge-food { flex: none; }
-.layer-count {
-  display: inline-grid; place-items: center; min-width: 15px; height: 15px;
-  margin-left: 4px; padding: 0 4px; border-radius: 999px;
-  font-size: .5rem; font-weight: 800; color: #fff; background: #8aa5a1;
-}
 /* 温度旋钮 */
-.fridge-knob {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 1px 7px 1px 3px; border-radius: 999px;
-  border: 1px solid rgba(140,170,165,.55); background: rgba(255,255,255,.6);
-  cursor: pointer;
-}
-.knob-dial {
-  width: 11px; height: 11px; border-radius: 50%;
-  background: conic-gradient(from 0deg, #cfe6e2, #8fb3ae, #cfe6e2);
-  box-shadow: inset 0 0 2px rgba(0,0,0,.25);
-  position: relative; transition: transform .4s var(--ease);
-}
-.knob-dial::after {
-  content: ''; position: absolute; left: 50%; top: 1px; width: 1.5px; height: 4px;
-  background: #55706c; transform: translateX(-50%);
-}
-.knob-all { transform: rotate(0deg); }
-.knob-cold { transform: rotate(120deg); }
-.knob-freeze { transform: rotate(240deg); }
-.knob-text { font-size: .5rem; font-weight: 800; color: #55706c; }
 /* 开门冷气雾 */
-.fridge-mist { position: absolute; inset: -8px -4px auto; height: 120px; pointer-events: none; z-index: 5; }
-.fridge-mist span {
-  position: absolute; bottom: 0; width: 46px; height: 46px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
-  filter: blur(3px); opacity: 0;
-  animation: mist-rise 1.15s ease-out forwards;
-}
-.fridge-mist span:nth-child(1) { left: 8%; }
-.fridge-mist span:nth-child(2) { left: 27%; }
-.fridge-mist span:nth-child(3) { left: 46%; }
-.fridge-mist span:nth-child(4) { left: 64%; }
-.fridge-mist span:nth-child(5) { left: 82%; }
 @keyframes mist-rise {
   0% { opacity: 0; transform: translateY(10px) scale(.5); }
   35% { opacity: .9; }
   100% { opacity: 0; transform: translateY(-40px) scale(1.5); }
 }
 /* 视角聚焦：非当前视角的那半降饱和变暗 */
-.fridge-upper.is-dim, .fridge-lower.is-dim { filter: saturate(.35) brightness(.86); transition: filter .4s var(--ease); }
-.fridge-upper, .fridge-lower { transition: filter .4s var(--ease); }
 /* 分层统计 chip */
-.fridge-chips { display: inline-flex; gap: 5px; }
-.fridge-chip {
-  padding: 2px 8px; border-radius: 999px; cursor: pointer;
-  font-size: .68rem; font-weight: 700; color: var(--ink-soft);
-  background: var(--paper-deep); border: 1px solid transparent;
-}
-.fridge-chip.active { color: var(--brand-dark); border-color: var(--brand); background: var(--brand-soft); }
-.fridge-total { font-weight: 700; }
-.fridge-brand {
-  position: absolute; bottom: -16px; left: 0; right: 0; text-align: center;
-  font-size: .46rem; font-weight: 900; letter-spacing: 3px; color: #a8bcb8;
-}
 @media (max-width: 560px) {
-  .fridge-food-scroll { margin: 0 -4px; padding: 2px 4px 4px; }
-  .fridge-meta { gap: 4px; row-gap: 4px; }
-  .fridge-chip { font-size: .64rem; padding: 2px 7px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fridge-mist span { animation: none; opacity: 0; }
-  .knob-dial, .fridge-upper, .fridge-lower { transition: none; }
 }
 
 /* 食材卡片按类别着色：底色 + 左侧色条 */
@@ -2458,29 +2307,12 @@
 @media (prefers-reduced-motion: reduce) { .mic-btn.is-listening { animation: none; } }
 
 /* 空层插画：层架 + 两点微光，替代干巴巴的「空」字 */
-.fridge-layer-empty {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; margin: auto; opacity: .72;
-}
-.empty-doodle { position: relative; display: block; width: 34px; height: 16px; }
-.doodle-shelf { position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, #a9c0bc 25%, #a9c0bc 75%, transparent); }
-.doodle-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #c2d5d1; }
 .doodle-dot.a { left: 7px; bottom: 5px; }
 .doodle-dot.b { right: 8px; bottom: 5px; }
-.empty-doodle.big { width: 46px; height: 20px; }
-.empty-text { font-size: .54rem; color: #a8bfbb; letter-spacing: .5px; }
 
 /* ===== 冰箱增强 12 项 ===== */
 
 /* ① 新鲜度衰减：7 天发蔫、14 天更明显 */
-.fridge-food.aging .food3d { filter: saturate(.62) brightness(.96); transform: scale(.94) translateY(1px); }
-.fridge-food.stale .food3d { filter: saturate(.35) brightness(.9) blur(.2px); transform: scale(.9) translateY(2px) rotate(-3deg); }
-.fridge-food.aging .fridge-food-name { color: #8a7a4a; }
-.fridge-food.stale .fridge-food-name { color: #9b6f63; text-decoration: line-through; text-decoration-thickness: 1px; }
-.fridge-food { transition: filter .4s var(--ease), transform .4s var(--ease); cursor: pointer; }
-.fridge-food:hover .food3d { transform: translateY(-2px) scale(1.06); }
-.fridge-food:hover .fridge-food-name { color: var(--brand-dark); }
 
 /* ② 语音声波 */
 .voice-wave { display: inline-flex; align-items: center; gap: 2px; height: 18px; margin-left: 6px; }
@@ -2495,13 +2327,7 @@
 @keyframes voice-bar { 0%,100% { transform: scaleY(.4); opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
 
 /* ③ 门把手微交互：悬停弹一下 + 高光扫过 */
-.fridge-door:hover .door-handle { animation: handle-pop .5s var(--ease); }
 @keyframes handle-pop { 0%,100% { transform: translateY(-50%) scale(1); } 45% { transform: translateY(-50%) scale(1.12); } }
-.fridge-door:hover .door-face::after {
-  content: ''; position: absolute; top: -40%; left: -60%; width: 40%; height: 180%;
-  background: linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent);
-  transform: rotate(8deg); animation: face-shine .85s var(--ease-out);
-}
 @keyframes face-shine { from { left: -60%; } to { left: 130%; } }
 
 /* ④ 送入冰箱的飞行轨迹 */
@@ -2518,49 +2344,26 @@
 }
 
 /* ⑤ 满箱 / 空箱反馈 */
-.fridge.is-full .fridge-body { animation: fridge-strain .9s var(--ease); }
 @keyframes fridge-strain {
   0%,100% { transform: none; }
   30% { transform: translateY(1px) scaleY(.995); }
   60% { transform: translateY(-1px) scaleY(1.004); }
 }
-.fridge-cavity:has(.fridge-layer-empty:only-child) { filter: brightness(.94); transition: filter .5s var(--ease); }
 
 /* ⑥ 冷藏室灯光呼吸 */
-.fridge-glow { animation: fridge-breathe 4.5s ease-in-out infinite; }
 @keyframes fridge-breathe { 0%,100% { opacity: .82; } 50% { opacity: 1; } }
 
 /* ⑦ 层架玻璃反光跟随指针 */
-.fridge-glare {
-  position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(220px circle at var(--glare-x,50%) var(--glare-y,30%), rgba(255,255,255,.45), transparent 65%);
-  transition: background-position .08s linear;
-}
 
 /* ⑨ 保质期徽章变色过渡 */
 .pantry-age { transition: background .45s var(--ease), color .45s var(--ease), border-color .45s var(--ease); }
 
 /* ⑪ 冰箱贴 */
-.fridge-magnets { position: absolute; left: 10px; top: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
-.fridge-magnets.right { left: auto; right: 10px; }
-.magnet {
-  width: 22px; height: 22px; padding: 0; display: grid; place-items: center;
-  font-size: .7rem; border-radius: 5px; cursor: pointer;
-  background: linear-gradient(150deg, #fff8e8, #f0dcb8);
-  border: 1px solid rgba(190,160,110,.55);
-  box-shadow: 0 1px 3px rgba(120,90,50,.25), inset 0 1px 1px rgba(255,255,255,.9);
-  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
-}
-.magnet:hover { transform: translateY(-1px) rotate(-4deg) scale(1.08); box-shadow: 0 3px 6px rgba(120,90,50,.3); }
-.magnet:active { transform: scale(.94); }
 
 /* ⑫ 食材点击联动提示 */
-.fridge-food:active .food3d { transform: scale(.92); }
-
 @media (prefers-reduced-motion: reduce) {
-  .voice-wave i, .fridge-glow, .flying-food, .fridge-door:hover .door-handle,
-  .fridge-door:hover .door-face::after, .fridge.is-full .fridge-body { animation: none !important; }
-  .fridge-food, .pantry-age { transition: none; }
+  .voice-wave i, .flying-food { animation: none !important; }
+  .pantry-age { transition: none; }
 }
 
 /* 触屏拖动排序：长按后跟手移动，其余卡片平滑让位 */
@@ -2715,6 +2518,13 @@
 }
 .update-note-lines { min-width: 0; flex: 1; }
 .update-note-lines div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 更新说明摘要：只给一句入口，详情去版本记录，避免在卡片里重复整段说明 */
+.update-note-brief { align-items: center; }
+.update-note-link {
+  flex: 1; min-width: 0; padding: 2px 0; border: 0; background: transparent;
+  color: var(--brand-dark); font-size: .76rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.update-note-link:hover { text-decoration: underline; }
 .update-progress {
   margin: 9px 0; padding: 11px 12px 10px;
   display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere;
@@ -2915,6 +2725,18 @@
 .opr-main { flex: 1; min-width: 0; }
 .opr-name { font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opr-meta { margin-top: 2px; }
+/* 餐次切换：只改餐次，不影响菜品本身；44px 触控命中区 */
+.opr-meal { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+.opr-meal-select {
+  min-height: 30px; max-width: 120px; padding: 2px 6px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-soft); color: var(--ink-soft);
+  font-size: .72rem; font-weight: 700; cursor: pointer;
+}
+.opr-meal-select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (hover: none) {
+  .opr-meal-select { min-height: 44px; } /* 触屏命中区 */
+}
 @media (max-width: 560px) {
   .order-fab { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 9px 13px; }
   .order-panel { max-height: 88vh; max-height: 88dvh; }

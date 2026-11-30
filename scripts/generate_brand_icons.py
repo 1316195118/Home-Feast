@@ -1,10 +1,32 @@
 #!/usr/bin/env python3
 """Generate crisp PWA icons from the same bowl-and-steam brand mark."""
 
+import io
 import json
+import struct
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+
+def write_multisize_ico(source: Image.Image, target: Path, sizes: list[int]) -> None:
+    """手写 ICO 容器打包多个 PNG 条目。
+    Pillow 的 Image.save(format='ICO', sizes=[...]) 在 RGBA 图上只写入第一个条目，
+    导致 High-DPI 标签页把 16x16 放大、LOGO 发糊，故显式构造目录表。"""
+    entries = []
+    for size in sizes:
+        buf = io.BytesIO()
+        source.resize((size, size), Image.Resampling.LANCZOS).save(buf, "PNG", optimize=True)
+        entries.append((size, buf.getvalue()))
+    out = io.BytesIO()
+    out.write(struct.pack("<HHH", 0, 1, len(entries)))
+    offset = 6 + 16 * len(entries)
+    for size, png in entries:
+        out.write(struct.pack("<BBBBHHII", size or 0, size or 0, 0, 0, 1, 32, len(png), offset))
+        offset += len(png)
+    for _, png in entries:
+        out.write(png)
+    target.write_bytes(out.getvalue())
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,24 +67,44 @@ def draw_icon(size: int) -> Image.Image:
 
 def main() -> None:
     outputs = {}
+    # 只生成运行时真正引用的图标。icon-192/512 曾与 logo-192/512 逐字节重复，已移除。
     for name, size in (
         ("apple-touch-icon.png", 180),
         ("logo-192.png", 192),
         ("logo-512.png", 512),
-        ("icon-192.png", 192),
-        ("icon-512.png", 512),
     ):
         path = PUBLIC / name
         draw_icon(size).save(path, "PNG", optimize=True)
         outputs[name] = path
         print(path)
 
+    # maskable 版：主体缩到中心 80% 安全区，避免 Android 圆形遮罩裁切筷子/碗沿
+    base = draw_icon(512).convert("RGBA")
+    inner = int(512 * 0.8)
+    scaled = base.resize((inner, inner), Image.Resampling.LANCZOS)
+    maskable = Image.new("RGBA", (512, 512), "#fbf6ee")
+    maskable.alpha_composite(scaled, ((512 - inner) // 2, (512 - inner) // 2))
+    maskable.convert("RGB").save(PUBLIC / "logo-maskable-512.png", "PNG", optimize=True)
+    outputs["logo-maskable-512.png"] = PUBLIC / "logo-maskable-512.png"
+    print(PUBLIC / "logo-maskable-512.png")
+
+    # iOS 主屏启动图：各尺寸按设备像素匹配（index.html 用 media 属性分别声明）
+    for width, height in (
+        (1170, 2532), (1179, 2556), (1290, 2796), (1125, 2436),
+        (1242, 2688), (828, 1792), (750, 1334),
+    ):
+        startup = Image.new("RGB", (width, height), "#fbf6ee")
+        lw = int(width * 0.30)
+        lh = lw
+        mark = base.resize((lw, lh), Image.Resampling.LANCZOS).convert("RGB")
+        startup.paste(mark, ((width - lw) // 2, int(height * 0.42) - lh // 2))
+        name = f"startup-{width}x{height}.png"
+        startup.save(PUBLIC / name, "PNG", optimize=True)
+        outputs[name] = PUBLIC / name
+        print(PUBLIC / name)
+
     favicon = PUBLIC / "favicon.ico"
-    draw_icon(256).save(
-        favicon,
-        format="ICO",
-        sizes=[(16, 16), (32, 32), (48, 48)],
-    )
+    write_multisize_ico(draw_icon(256), favicon, [16, 32, 48, 64])
     outputs[favicon.name] = favicon
     print(favicon)
 
@@ -82,13 +124,19 @@ def main() -> None:
                 "src": "/logo-192.png",
                 "sizes": "192x192",
                 "type": "image/png",
-                "purpose": "any maskable",
+                "purpose": "any",
             },
             {
                 "src": "/logo-512.png",
                 "sizes": "512x512",
                 "type": "image/png",
-                "purpose": "any maskable",
+                "purpose": "any",
+            },
+            {
+                "src": "/logo-maskable-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
             },
         ],
     }

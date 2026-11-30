@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
@@ -340,18 +341,25 @@ func (s *Store) repair() {
 		s.plans[date] = p
 	}
 
+	// 修复已在内存生效并递增修订号；落盘失败必须留痕，否则重启后修复丢失且无人知晓。
 	if changedDishes {
-		_ = s.writeJSON(dishesFile, s.dishes)
+		if err := s.writeJSON(dishesFile, s.dishes); err != nil {
+			log.Printf("⚠ 修复 dishes.json 落盘失败（重启后修复会丢失）: %v", err)
+		}
 	}
 	if changedMembers {
-		_ = s.writeJSON(membersFile, s.members)
+		if err := s.writeJSON(membersFile, s.members); err != nil {
+			log.Printf("⚠ 修复 members.json 落盘失败（重启后修复会丢失）: %v", err)
+		}
 	}
 	if changedPlans {
 		list := make([]Plan, 0, len(s.plans))
 		for _, p := range s.plans {
 			list = append(list, p)
 		}
-		_ = s.writeJSON(plansFile, list)
+		if err := s.writeJSON(plansFile, list); err != nil {
+			log.Printf("⚠ 修复 plans.json 落盘失败（重启后修复会丢失）: %v", err)
+		}
 	}
 }
 
@@ -908,7 +916,9 @@ func (s *Store) expireToday(date string) {
 	}
 	p = clonePlan(p)
 	if dropExpired(&p, now, effectiveMeals(s.settings.Meals)) {
-		_ = s.persistPlans(p)
+		if err := s.persistPlans(p); err != nil {
+			log.Printf("⚠ 清理今日过期订单落盘失败（重启后订单会重现）: %v", err)
+		}
 	}
 }
 
@@ -989,11 +999,12 @@ func (s *Store) SavePlan(date string, patch PlanPatch) (Plan, error) {
 			p.MealDuties[patch.DutyMeal] = md
 		}
 		p.UpdatedAt = now()
-		if err := s.writeJSON(plansFile, s.planList()); err != nil {
+		// 必须用 persistPlans(p) 直接落盘本次修改后的 p。
+		// 原写法 writeJSON(plansFile, s.planList()) 写的是尚未赋值的 s.plans（旧分工），
+		// 随后才 s.plans[date]=p —— 接口返回新值、前端显示成功，但磁盘是旧的，重启即丢。
+		if err := s.persistPlans(p); err != nil {
 			return Plan{}, err
 		}
-		s.plans[date] = p
-		s.markChangedLocked()
 		return clonePlan(p), nil
 	}
 
@@ -1177,6 +1188,34 @@ func (s *Store) ToggleOrder(date, orderID string) (Plan, error) {
 	for i := range p.Orders {
 		if p.Orders[i].ID == orderID {
 			p.Orders[i].Done = !p.Orders[i].Done
+			found = true
+			break
+		}
+	}
+	if !found {
+		return Plan{}, errors.New("找不到这道已点的菜")
+	}
+	p.UpdatedAt = now()
+	if err := s.persistPlans(p); err != nil {
+		return Plan{}, err
+	}
+	return clonePlan(p), nil
+}
+
+// SetOrderMeal 只改一道已点菜的餐别，不动菜品、点菜人、用量与备注。
+// 餐别合法性由 API 层按当前配置校验，这里只做原子替换。
+func (s *Store) SetOrderMeal(date, orderID, meal string) (Plan, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.plans[date]
+	if !ok {
+		return Plan{}, errors.New("这天还没有点菜")
+	}
+	p = clonePlan(p)
+	found := false
+	for i := range p.Orders {
+		if p.Orders[i].ID == orderID {
+			p.Orders[i].Meal = meal
 			found = true
 			break
 		}
