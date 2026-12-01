@@ -6,7 +6,7 @@ import json
 import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 
 def write_multisize_ico(source: Image.Image, target: Path, sizes: list[int]) -> None:
@@ -33,14 +33,19 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web" / "public"
 
 
-def draw_icon(size: int) -> Image.Image:
+def draw_icon(size: int, fill: float = 0.78) -> Image.Image:
+    # 设计坐标按 56×56 网格写（最大到 57），先铺满一块 58 网格的画布，
+    # 再整体缩到画布 fill（默认 82%）居中 —— iOS / Android 主屏四周留白才均匀。
+    # 曾经 scale 写死 4、画布按 size*4，512 时图形只占 9%，重生成会把图标缩成一小块；
+    # 反过来按 s/56 铺满，碗底（y=57）又会贴边被裁。所以用「网格画布 + 统一缩放」两段式。
     scale = 4
-    s = size * scale
+    grid = 58
+    s = grid * scale
     image = Image.new("RGBA", (s, s), "#faf6ef")
     draw = ImageDraw.Draw(image)
     bg = (197, 90, 60, 255)
     ink = (98, 86, 74, 255)
-    cream = (251, 246, 238, 255)
+    cream = (250, 246, 239, 255)
     rice = (239, 216, 169, 255)
     green = (109, 145, 119, 255)
     tomato = (216, 88, 61, 255)
@@ -62,7 +67,24 @@ def draw_icon(size: int) -> Image.Image:
     draw.line((12 * scale, 34 * scale, 54 * scale, 34 * scale), fill=bg, width=round(3 * scale))
     draw.ellipse((19 * scale, 25 * scale, 27 * scale, 33 * scale), fill=tomato)
     draw.ellipse((23 * scale, 21 * scale, 29 * scale, 25 * scale), fill=green)
-    return image.resize((size, size), Image.Resampling.LANCZOS)
+
+    # 收尾：裁到实际可见内容，再等比缩到画布 fill 并居中。
+    # 原设计在 56 网格里偏右偏下（左留白 23%、右 9%、顶 19%、底 11%），
+    # 直接按网格缩放会让主屏图标看起来"歪着偏小"，所以统一做一次居中收口。
+    box = max(1, int(size * fill))
+    diff = ImageChops.difference(
+        image.convert("RGB"),
+        Image.new("RGB", image.size, image.convert("RGB").getpixel((0, 0))),
+    ).convert("L").point(lambda v: 255 if v > 12 else 0)
+    bbox = diff.getbbox()
+    work = image.crop(bbox) if bbox else image
+    w, h = work.size
+    ratio = min(box / w, box / h)
+    nw, nh = max(1, round(w * ratio)), max(1, round(h * ratio))
+    out = Image.new("RGBA", (size, size), "#faf6ef")
+    out.alpha_composite(work.resize((nw, nh), Image.Resampling.LANCZOS),
+                        ((size - nw) // 2, (size - nh) // 2))
+    return out
 
 
 def main() -> None:
@@ -78,15 +100,19 @@ def main() -> None:
         outputs[name] = path
         print(path)
 
-    # maskable 版：主体缩到中心 80% 安全区，避免 Android 圆形遮罩裁切筷子/碗沿
-    base = draw_icon(512).convert("RGBA")
+    # maskable 版：主体缩到中心 80% 安全区，避免 Android 圆形遮罩裁切筷子/碗沿。
+    # 用 fill=0.9 让安全区内更饱满（0.9 × 0.8 ≈ 72%），否则遮罩下显得空。
+    mask_base = draw_icon(512, fill=0.9).convert("RGBA")
     inner = int(512 * 0.8)
-    scaled = base.resize((inner, inner), Image.Resampling.LANCZOS)
+    scaled = mask_base.resize((inner, inner), Image.Resampling.LANCZOS)
     maskable = Image.new("RGBA", (512, 512), "#faf6ef")
     maskable.alpha_composite(scaled, ((512 - inner) // 2, (512 - inner) // 2))
     maskable.convert("RGB").save(PUBLIC / "logo-maskable-512.png", "PNG", optimize=True)
     outputs["logo-maskable-512.png"] = PUBLIC / "logo-maskable-512.png"
     print(PUBLIC / "logo-maskable-512.png")
+
+    # 启动图里的 logo（约 30% 宽，与主屏观感一致）
+    base = draw_icon(512).convert("RGBA")
 
     # iOS 主屏启动图：各尺寸按设备像素匹配（index.html 用 media 属性分别声明）
     for width, height in (

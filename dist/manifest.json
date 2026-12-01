@@ -1,31 +1,31 @@
 {
-  "version": "1.0.6.1",
-  "publishedAt": "2026-12-01T19:35:32",
-  "note": "**新增**\n- 全站图标改为自绘矢量：设置页、菜谱、分工、购物清单等 22 处界面统一为 62 个线条图标，不再混用彩色 emoji\n- 首屏骨架：慢网冷启动先显示「正在摆碗筷」，不再空白等待\n- 加载失败兜底：脚本未加载成功时给出「重新加载」按钮，不再白屏\n- 已下单面板可切换日期，能提前点明天的菜\n- 今日菜单分享按钮移到卡片右上角\n- 补 iPhone 16 Pro / 17 / 17 Pro、16-17 Pro Max、iPhone Air、12-14 Pro Max 的主屏启动图\n\n**修复**\n- 配图清晰度、外观等按钮与设置页整体风格不符；设置页卡片宽度、按钮高度不一致\n- 主脚本加载失败时整页白屏、无任何提示\n- 弱网冷启动首屏空白约 3.6 秒\n- 缩略图升级到 560px 后地址未变，静态缩略图带一年缓存导致仍显示旧图\n- 服务端升级会清空 225 张缩略图缓存（约 9MB）并全部重下\n- 请求缺少超时，弱网时一直停在加载中\n\n**优化**\n- Service Worker 预缓存首屏脚本与样式，发版瞬间或断网刷新不再缺文件\n- 页面缓存收敛为单条记录，长期使用不再占满存储",
+  "version": "1.0.6.2",
+  "publishedAt": "2026-12-01T19:44:22",
+  "note": "**修复**\n- 手机桌面图标（添加到主屏后的图标）图案缩成一小块：图标生成脚本尺寸计算错误，512 画布下图形只占 9%，现已恢复为占满画布并居中\n- 同步修正浏览器标签页图标，以及主屏启动图里的小图案\n\n**优化**\n- 应用图标四边留白均匀（图案占画布 74%~78%），Android 圆形遮罩下的自适应图标更饱满",
   "files": {
     "amd64": {
       "name": "menu-linux-amd64",
-      "sha256": "ab4c6d10232a0debd66bbc423f766268e04c808e4b2d7bf9c1427187f4ce83a0",
-      "size": 20344992,
+      "sha256": "bd4d7cde5d8694fd6bdb0adbcd340bc667176f27f447ab9b73b6836b155dc542",
+      "size": 20824224,
       "gz": "menu-linux-amd64.gz",
-      "gzSha256": "636c3c45c36d4ffb5f141c25565d68648bedc1ac546c64bbb1c3a5f614ca556a",
-      "gzSize": 13803029
+      "gzSha256": "d542ac9d152688b8c047ae37be846b7bfdfa09f9afc74a9e9332365029632c2c",
+      "gzSize": 14285383
     },
     "arm64": {
       "name": "menu-linux-arm64",
-      "sha256": "17f1e214f5aed770bc32e7ff8d6246e807598bada2fe1630a9110332f06d19f9",
-      "size": 19595424,
+      "sha256": "c0ffe7c89a1f6e60f8f3b764204d5035366ff481a005a47dafceedd07b2d4f1a",
+      "size": 20054176,
       "gz": "menu-linux-arm64.gz",
-      "gzSha256": "8d4f3b69bcaceedbb0875e5a8c16a18ba2b60086e05b949705168c58d4a0a8f6",
-      "gzSize": 13393040
+      "gzSha256": "8f5b0969ba8e04553f0a34f07771ef7c5e92b11dc1052b2eca67d156f09879c7",
+      "gzSize": 13873438
     },
     "armv7": {
       "name": "menu-linux-armv7",
-      "sha256": "b57a4b0296f9dc68b9469d1803b30b3d2909241b41ed700f83d0bf034bd4fb1c",
-      "size": 19988640,
+      "sha256": "e28598319a995111cce362607bb29ea044de9707cd105e79d58de42fc79f8b2f",
+      "size": 20512928,
       "gz": "menu-linux-armv7.gz",
-      "gzSha256": "6d9f41d4a4cd35b1f3db0d22a3a6b1f8b8206fe42b6b45f465497f9fa9ee5c6a",
-      "gzSize": 13615553
+      "gzSha256": "a50183eeb992c6aba32a4710136a3735918fe049ab9ae17a9bd30ff4a46be1d5",
+      "gzSize": 14096659
     }
   }
 }
