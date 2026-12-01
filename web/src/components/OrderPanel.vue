@@ -35,6 +35,8 @@ function shiftDay(step) {
   actions.selectDate(iso)
 }
 const meals = computed(() => normalizeMeals(state.meals))
+// 设置里配置的餐次全部保留（哪怕 0 道）：切到明天时也要能看到早/中/晚，
+// 否则整行餐次会消失，看起来像「第二天没有这一餐」。「其他」只在真有归不进去的菜时出现。
 const groups = computed(() => {
   const g = { other: [] }
   for (const m of meals.value) g[m.key] = []
@@ -42,11 +44,16 @@ const groups = computed(() => {
     if (o.meal && g[o.meal]) g[o.meal].push(o)
     else g.other.push(o)
   }
-  const all = [...meals.value, { key: 'other', label: '其他', icon: '🍽️' }]
-  return all.map((m) => ({ ...m, items: g[m.key] || [] })).filter((m) => m.items.length)
+  const all = meals.value.map((m) => ({ ...m, items: g[m.key] || [] }))
+  if (g.other.length) all.push({ key: 'other', label: '其他', icon: '🍽️', items: g.other })
+  return all
 })
 const pick = ref('')
-const shown = computed(() => pick.value ? groups.value.filter((g) => g.key === pick.value) : groups.value)
+// 列表只渲染有菜的组；餐次 chips 用 groups（含 0 道）保证入口始终在。
+const shown = computed(() => {
+  const list = pick.value ? groups.value.filter((g) => g.key === pick.value) : groups.value
+  return list.filter((g) => g.items.length)
+})
 const doneCount = computed(() => orders.value.filter((o) => o.done).length)
 const allMealKeys = computed(() => [...meals.value, { key: 'other', label: '其他', icon: '🍽️' }])
 function mealLabel(key) { return allMealKeys.value.find((m) => m.key === key) || { label: '其他', icon: '🍽️' } }

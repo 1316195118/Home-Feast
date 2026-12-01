@@ -270,11 +270,12 @@ func (s *Server) addOrders(w http.ResponseWriter, r *http.Request) {
 	}
 	orders := make([]store.Order, 0, len(in.Items))
 	skipped := 0
+	// 同批次内按「菜 + 餐次」去重：同一道菜可以分别点进早/午/晚，同一餐重复才跳过
 	seenOrder := make(map[string]bool, len(in.Items))
 	for _, item := range in.Items {
 		dishID := trimmed(item.DishID, 64)
 		dish, found := lookup.Dishes[dishID]
-		if !found || seenOrder[dishID] {
+		if !found {
 			skipped++
 			continue
 		}
@@ -285,6 +286,11 @@ func (s *Server) addOrders(w http.ResponseWriter, r *http.Request) {
 		if !allowed[meal] {
 			jsonErr(w, http.StatusBadRequest, "餐别不在已配置的用餐时段里，请刷新页面重试")
 			return
+		}
+		pairKey := dishID + "\x00" + meal
+		if seenOrder[pairKey] {
+			skipped++
+			continue
 		}
 		orders = append(orders, store.Order{
 			DishID:      dish.ID,
@@ -297,7 +303,7 @@ func (s *Server) addOrders(w http.ResponseWriter, r *http.Request) {
 			Note:        trimmed(item.Note, 100),
 			Meal:        meal,
 		})
-		seenOrder[dishID] = true
+		seenOrder[pairKey] = true
 	}
 	if len(orders) == 0 {
 		jsonOK(w, map[string]any{"plan": s.st.GetPlan(date), "added": 0, "skipped": skipped})

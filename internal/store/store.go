@@ -1064,10 +1064,11 @@ func (s *Store) AddOrder(date string, o Order) (Plan, error) {
 	if p.Orders == nil {
 		p.Orders = []Order{}
 	}
-	// 同一天同一道菜只记一条：连点、多端并发、旧客户端重试都不会在今日菜单里堆出重复行。
+	// 同一餐同一道菜只记一条：连点、多端并发、旧客户端重试都不会在今日菜单里堆出重复行。
+	// 但不同餐可以各点一次（早上和晚上都想吃同一道菜），所以去重要带上餐次。
 	// 返回当前 plan 而不是报错，保证接口幂等。
 	for _, existing := range p.Orders {
-		if existing.DishID == o.DishID {
+		if existing.DishID == o.DishID && existing.Meal == o.Meal {
 			return clonePlan(p), nil
 		}
 	}
@@ -1091,19 +1092,22 @@ func (s *Store) AddOrders(date string, incoming []Order) (Plan, int, error) {
 	if p.Orders == nil {
 		p.Orders = []Order{}
 	}
+	// 去重按「菜 + 餐次」：同一道菜同一天可以出现在不同餐（早上想吃、晚上也想吃），
+	// 但同一餐里重复点同一道菜仍然是误触，直接跳过。
 	seen := make(map[string]bool, len(p.Orders)+len(incoming))
+	dishMealKey := func(dishID, meal string) string { return dishID + "\x00" + meal }
 	for _, existing := range p.Orders {
-		seen[existing.DishID] = true
+		seen[dishMealKey(existing.DishID, existing.Meal)] = true
 	}
 	added := 0
 	for _, o := range incoming {
-		if o.DishID == "" || seen[o.DishID] {
+		if o.DishID == "" || seen[dishMealKey(o.DishID, o.Meal)] {
 			continue
 		}
 		o.ID = newID("o")
 		o.CreatedAt = now()
 		p.Orders = append(p.Orders, o)
-		seen[o.DishID] = true
+		seen[dishMealKey(o.DishID, o.Meal)] = true
 		added++
 	}
 	if added == 0 {

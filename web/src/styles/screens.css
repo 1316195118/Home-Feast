@@ -805,11 +805,11 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 
 /* ---------- 冰箱食材面板：入口在菜谱标题后，每项一张自绘效果图 ---------- */
 .menu-head-actions { display: flex; gap: 8px; align-items: center; flex: none; flex-wrap: nowrap; }
+.menu-order-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .menu-order-context {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 6px;
   padding: 4px 9px;
   border-radius: 999px;
   background: var(--brand-soft);
@@ -818,6 +818,16 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   line-height: 1.45;
 }
 .menu-order-context b { color: var(--brand-dark); }
+/* 点为哪一餐：菜谱页的餐次入口，选项来自设置的用餐时段。
+   高度跟其他 chip 一致（44px 触控目标），字号压小保持视觉轻。 */
+.menu-meal-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.menu-meal-chips .chip-meal {
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: .78rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
 /* 没菜的菜系弱化显示，不删除（避免用户以为菜系没了） */
 .cuisine-chip.is-empty {
   color: var(--muted);
@@ -902,37 +912,92 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   padding: 0 9px 9px; font-size: 0.7rem; line-height: 1.4; min-height: 2.8em;
   color: var(--muted); overflow: hidden; text-overflow: ellipsis;
 }
-.meal-edit-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+.meal-edit-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .meal-edit-row {
-  padding: 10px 12px; border: 1px solid var(--line);
-  border-radius: var(--radius); background: var(--surface-soft);
+  padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 .meal-edit-main { display: flex; align-items: center; gap: 8px; }
 .meal-edit-label { flex: 1 1 auto; min-width: 0; }
 /* 用餐时段图标：点开预设面板，仍可在底部输入框自定义 */
 .meal-icon-wrap { position: relative; flex: none; }
-.meal-icon-trigger { width: 62px; text-align: center; font-size: 1.1rem; cursor: pointer; }
+.meal-icon-trigger {
+  width: 46px; height: 44px; padding: 0; text-align: center;
+  font-size: 1.45rem; line-height: 1; cursor: pointer;
+}
 .meal-icon-trigger[aria-expanded="true"] { border-color: var(--brand); background: var(--brand-soft); }
 .meal-icon-panel {
   position: absolute; z-index: var(--z-dropdown); top: calc(100% + 6px); left: 0;
-  width: min(232px, calc(100vw - 60px));
+  width: min(248px, calc(100vw - 60px));
   padding: 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
   background: var(--surface); border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm); box-shadow: var(--shadow);
   max-height: 220px; overflow-y: auto;
 }
 .meal-icon-option {
-  height: 32px; padding: 0; border: 1px solid transparent; border-radius: 8px;
-  background: var(--surface-soft); font-size: 1rem; cursor: pointer;
+  height: 36px; padding: 0; border: 1px solid transparent; border-radius: 9px;
+  background: var(--surface-soft); font-size: 1.05rem; cursor: pointer;
   transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
 .meal-icon-option:hover { transform: scale(1.1); background: var(--brand-soft); }
 .meal-icon-option.active { border-color: var(--brand); background: var(--brand-soft); }
 .meal-icon-custom { grid-column: 1 / -1; width: 100%; text-align: center; }
-.meal-edit-sub { display: flex; align-items: center; gap: 9px; margin-top: 8px; flex-wrap: wrap; }
-.meal-edit-to { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
-.meal-edit-time { width: 132px; flex: none; }
+/* 收起时间独立成行，用实线分隔（iOS 分组列表的行间分隔） */
+.meal-edit-sub {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.meal-edit-to { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.meal-edit-time { width: 132px; flex: none; text-align: center; font-variant-numeric: tabular-nums; }
 .meal-edit-actions { margin-top: 14px; flex-wrap: wrap; }
+/* 恢复默认：iOS 里破坏性/重置类操作放左侧且用红色文字，主操作靠右 */
+.meal-edit-actions .btn-ghost { color: var(--danger, #963b23); font-weight: 700; }
+
+/* ---------- 设置弹窗：单选行 + 分段控件（苹果设置风格） ---------- */
+.setting-option-list { display: grid; gap: 8px; margin: 12px 0 10px; }
+.setting-option {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 62px; padding: 10px 14px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  color: var(--ink); font: inherit; cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.setting-option:hover { border-color: var(--line-strong); }
+.setting-option.is-on {
+  border-color: color-mix(in srgb, var(--brand) 52%, var(--line));
+  background: var(--brand-soft);
+}
+.setting-option-ico {
+  width: 36px; height: 36px; flex: none; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--surface-soft); color: var(--brand-dark);
+}
+.setting-option.is-on .setting-option-ico { background: var(--surface); color: var(--brand); }
+.setting-option-copy { display: grid; gap: 2px; min-width: 0; }
+.setting-option-copy b { font-size: 0.92rem; font-weight: 800; }
+.setting-option-copy small { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+.setting-option-check { margin-left: auto; flex: none; color: var(--brand); }
+.setting-field { margin: 12px 0 16px; }
+.setting-field-label { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; }
+.setting-field .setting-meta { margin-top: 7px; }
+/* 分段控件：一格一个选项，选中项用卡片色浮起（对应 iOS 分段控件） */
+.seg-control {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  padding: 4px; border-radius: 12px;
+  background: var(--surface-soft); border: 1px solid var(--line);
+}
+.seg-item {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 0 8px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.seg-item.is-on {
+  background: var(--surface); color: var(--brand-dark);
+  box-shadow: var(--shadow-sm);
+}
 .setting-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; letter-spacing: .005em; }
 .setting-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
 .setting-row { display: flex; gap: 10px; align-items: center; margin-top: auto; padding-top: 14px; flex-wrap: wrap; }
@@ -3582,3 +3647,6 @@ html[data-theme="dark"] .update-banner {
   .shopping-claim.active,
   .taste-cat-track i { animation: none !important; }
 }
+
+/* 弹窗底部：左侧说明文字、右侧主按钮（iOS 的表单底部排布） */
+.modal-foot.modal-foot-split { justify-content: space-between; align-items: center; }

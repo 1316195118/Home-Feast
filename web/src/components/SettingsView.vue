@@ -426,6 +426,29 @@ function chooseImageMode(m) {
   actions.saveSettings({ imageMode: m })
 }
 
+// ---------- 三个「整行管理」弹窗 ----------
+// 和「用餐时段」同一形态：卡上只显示当前值，点整行按钮进弹窗改。
+const showNameModal = ref(false)
+const nameRoot = ref(null)
+useModalBehavior(() => { showNameModal.value = false }, nameRoot, showNameModal)
+
+const showImageModal = ref(false)
+const imageRoot = ref(null)
+useModalBehavior(() => { showImageModal.value = false }, imageRoot, showImageModal)
+
+const showThemeModal = ref(false)
+const themeRoot = ref(null)
+useModalBehavior(() => { showThemeModal.value = false }, themeRoot, showThemeModal)
+
+const themeLabel = computed(() => themeChoices.find((t) => t.key === themeMode.value)?.short || '自动')
+const fontLabel = computed(() => fontChoices.find((f) => f.key === fontScale.value)?.label || '标准')
+const imageLabel = computed(() => imageChoices.find((c) => c.key === imageMode.value)?.label || '智能')
+const currentFamilyName = computed(() => state.settings.familyName || '我们家')
+
+async function saveNameAndClose() {
+  if (await saveName()) showNameModal.value = false
+}
+
 const autoBackup = computed(() => state.settings.autoBackup !== false)
 const backupKeep = computed(() => state.settings.backupKeep || 7)
 async function loadBackups() {
@@ -453,10 +476,11 @@ async function saveName() {
   if (!familyName.value.trim()) {
     actions.toast('家的名字不能为空', 'warn')
     shake('input[aria-label="家的名字"]')
-    return
+    return false
   }
   const ok = await actions.saveSettings({ familyName: familyName.value.trim() })
   if (ok) bounce('input[aria-label="家的名字"]')
+  return ok
 }
 
 // 菜系显示开关：关掉后，该菜系及其菜品在菜谱里不再出现（「全部」里也不会），随时可再打开。
@@ -748,16 +772,15 @@ async function saveRoster() {
         </header>
 
         <div class="settings-section-grid settings-family-grid">
-          <div class="setting-card setting-card-wide sc-name">
+          <div class="setting-card setting-card-wide setting-row-layout sc-name">
         <div class="setting-title"><AppIcon name="home" :size="16" /> 家的名字</div>
         <p class="setting-desc">显示在左上角，改成你们家习惯的叫法。</p>
-        <div class="setting-row setting-row-inline">
-          <input v-model="familyName" class="input" maxlength="24" aria-label="家的名字" @keyup.enter="saveName" />
-          <button class="btn btn-primary btn-sm" :disabled="pending('settings')" @click="saveName">
-            <span v-if="pending('settings')" class="btn-spinner btn-spinner-light" aria-hidden="true" />
-            {{ pending('settings') ? '保存中' : '保存' }}
-          </button>
-        </div>
+        <div class="setting-meta tiny muted">最多 24 个字，改完立即生效</div>
+        <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showNameModal = true">
+          改家的名字
+          <span class="cuisine-count">{{ currentFamilyName }}</span>
+          <span class="chev">›</span>
+        </button>
       </div>
 
           <div class="setting-card setting-row-layout sc-roster">
@@ -822,7 +845,7 @@ async function saveRoster() {
         </button>
       </div>
 
-          <div class="setting-card sc-image">
+          <div class="setting-card setting-row-layout sc-image">
         <div class="setting-title">
           <AppIcon name="image" :size="16" /> 配图清晰度
           <span class="tag setting-title-tag" :class="lanNow ? 'tag-green' : ''">
@@ -830,40 +853,27 @@ async function saveRoster() {
           </span>
         </div>
         <p class="setting-desc">
-          菜谱列表和今日菜单的配图大小 <HelpTip text="「按网络」会自动判断：家里局域网（10./192.168./172.16-31. 网段）加载 1200px 原图更清晰；从外网访问自动换成 400px 缩略图省流量。详情页始终用原图，不受此项影响。" />
+          菜谱列表和今日菜单的配图大小 <HelpTip text="「按网络」会自动判断：家里局域网（10./192.168./172.16-31. 网段）加载 1200px 原图更清晰；从外网访问自动换成 560px 缩略图省流量。详情页始终用原图，不受此项影响。" />
         </p>
-        <div class="setting-actions image-choices">
-          <button
-            v-for="c in imageChoices" :key="c.key" class="btn btn-sm"
-            :class="imageMode === c.key ? 'btn-primary' : 'btn-soft'"
-            :aria-pressed="imageMode === c.key" :title="c.hint" @click="chooseImageMode(c.key)"
-          ><AppIcon :name="c.icon" :size="15" /> {{ c.label }}</button>
-        </div>
         <div class="setting-meta tiny muted">{{ imageChoices.find((c) => c.key === imageMode)?.hint }}</div>
+        <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showImageModal = true">
+          选配图清晰度
+          <span class="cuisine-count">{{ imageLabel }}</span>
+          <span class="chev">›</span>
+        </button>
       </div>
 
-          <div class="setting-card setting-card-wide sc-theme">
+          <div class="setting-card setting-card-wide setting-row-layout sc-theme">
         <div class="setting-title"><AppIcon name="moon" :size="16" /> 外观</div>
         <p class="setting-desc">
           主题与字号只影响这台设备 <HelpTip text="选「自动」会随手机或系统的深浅模式切换；字号三档改的是全站文字大小，两项设置都记在本机，不进备份。" />
         </p>
-        <div class="setting-actions theme-choices">
-          <button
-            v-for="t in themeChoices" :key="t.key" class="btn btn-sm"
-            :class="themeMode === t.key ? 'btn-primary' : 'btn-soft'"
-            :aria-pressed="themeMode === t.key" :title="t.label" @click="chooseTheme(t.key, $event)"
-          ><AppIcon :name="t.icon" :size="15" /> {{ t.short }}</button>
-        </div>
-        <div class="font-row">
-          <span class="font-label">字号</span>
-          <div class="setting-actions font-choices">
-            <button
-              v-for="f in fontChoices" :key="f.key" class="btn btn-sm"
-              :class="fontScale === f.key ? 'btn-primary' : 'btn-soft'"
-              :aria-pressed="fontScale === f.key" @click="chooseFont(f.key)"
-            >{{ f.label }}</button>
-          </div>
-        </div>
+        <div class="setting-meta tiny muted">{{ themeLabel }}主题 · {{ fontLabel }}字号</div>
+        <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showThemeModal = true">
+          外观与字号
+          <span class="cuisine-count">{{ themeLabel }} · {{ fontLabel }}</span>
+          <span class="chev">›</span>
+        </button>
       </div>
         </div>
       </section>
@@ -1142,7 +1152,7 @@ async function saveRoster() {
               {{ proxyResult.ok ? `✓ 代理可用（${proxyResult.ms}ms，HTTP ${proxyResult.status}）` : `✗ ${proxyResult.error || ('HTTP ' + proxyResult.status)}` }}
             </div>
 
-            <div class="modal-foot">
+            <div class="modal-foot modal-foot-split">
               <span class="grow"></span>
               <button class="btn" @click="showUpdateSettings = false">关闭</button>
             </div>
@@ -1337,7 +1347,7 @@ async function saveRoster() {
                 <button class="btn btn-ghost btn-sm roster-clear" @click="clearRosterDay(String(idx))" :aria-label="`清空${label}`"><AppIcon name="xmark" :size="18" /></button>
               </div>
             </div>
-            <div class="modal-foot">
+            <div class="modal-foot modal-foot-split">
               <button class="btn" @click="showRosterModal = false">关闭</button>
               <button class="btn btn-primary" :disabled="pending('settings')" @click="saveRoster">保存排班</button>
             </div>
@@ -1349,7 +1359,7 @@ async function saveRoster() {
         <div v-if="showMealsModal" ref="mealsRoot" class="modal-backdrop" @click.self="showMealsModal = false">
           <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="用餐时段">
             <div class="modal-head">
-              <h2><AppIcon name="clock" :size="18" /> 用餐时段</h2>
+              <h2><AppIcon name="clock" :size="18" /> 用餐时段 <span class="tiny muted">{{ mealDraft.length }} 餐</span></h2>
               <button class="icon-btn" @click="showMealsModal = false" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">
@@ -1397,6 +1407,100 @@ async function saveRoster() {
                 <span v-if="pending('settings')" class="btn-spinner btn-spinner-light" aria-hidden="true" />
                 {{ pending('settings') ? '保存中' : '保存时段' }}
               </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- 改家的名字：与用餐时段同一形态，卡上是当前值，点进来才编辑 -->
+      <Transition name="modal">
+        <div v-if="showNameModal" ref="nameRoot" class="modal-backdrop" @click.self="showNameModal = false">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="改家的名字">
+            <div class="modal-head">
+              <h2><AppIcon name="home" :size="18" /> 家的名字</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showNameModal = false"><AppIcon name="xmark" :size="18" /></button>
+            </div>
+            <p class="setting-desc">显示在左上角，改成你们家习惯的叫法。</p>
+            <input
+              v-model="familyName" class="input" maxlength="24" placeholder="例如：我们家"
+              aria-label="家的名字" @keyup.enter="saveNameAndClose"
+            />
+            <div class="modal-foot modal-foot-split">
+              <span class="tiny muted">最多 24 个字</span>
+              <button class="btn btn-primary" :disabled="pending('settings')" @click="saveNameAndClose">
+                <span v-if="pending('settings')" class="btn-spinner btn-spinner-light" aria-hidden="true" />
+                {{ pending('settings') ? '保存中' : '保存' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- 配图清晰度：单选行列表，选完即生效 -->
+      <Transition name="modal">
+        <div v-if="showImageModal" ref="imageRoot" class="modal-backdrop" @click.self="showImageModal = false">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="配图清晰度">
+            <div class="modal-head">
+              <h2><AppIcon name="image" :size="18" /> 配图清晰度</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showImageModal = false"><AppIcon name="xmark" :size="18" /></button>
+            </div>
+            <p class="setting-desc">按网络自动判断；详情页始终用原图，不受这里影响。</p>
+            <div class="setting-option-list" role="radiogroup" aria-label="配图清晰度">
+              <button
+                v-for="c in imageChoices" :key="c.key" type="button" class="setting-option"
+                :class="{ 'is-on': imageMode === c.key }" role="radio" :aria-checked="imageMode === c.key"
+                @click="chooseImageMode(c.key)"
+              >
+                <span class="setting-option-ico"><AppIcon :name="c.icon" :size="18" /></span>
+                <span class="setting-option-copy">
+                  <b>{{ c.label }}</b>
+                  <small>{{ c.hint }}</small>
+                </span>
+                <AppIcon v-if="imageMode === c.key" name="check" :size="18" class="setting-option-check" />
+              </button>
+            </div>
+            <div class="setting-meta tiny muted">当前：{{ lanNow ? '局域网' : '外网' }} · {{ currentModeLabel }}</div>
+            <div class="modal-foot modal-foot-split">
+              <span class="tiny muted">随时可改，不影响已点的菜</span>
+              <button class="btn btn-primary" @click="showImageModal = false">完成</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- 外观：主题与字号都用分段控件，改完立即生效 -->
+      <Transition name="modal">
+        <div v-if="showThemeModal" ref="themeRoot" class="modal-backdrop" @click.self="showThemeModal = false">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="外观与字号">
+            <div class="modal-head">
+              <h2><AppIcon name="moon" :size="18" /> 外观与字号</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showThemeModal = false"><AppIcon name="xmark" :size="18" /></button>
+            </div>
+            <div class="setting-field">
+              <div class="setting-field-label">主题</div>
+              <div class="seg-control" role="radiogroup" aria-label="主题">
+                <button
+                  v-for="t in themeChoices" :key="t.key" type="button" class="seg-item"
+                  :class="{ 'is-on': themeMode === t.key }" role="radio" :aria-checked="themeMode === t.key"
+                  :title="t.label" @click="chooseTheme(t.key, $event)"
+                ><AppIcon :name="t.icon" :size="16" /> {{ t.short }}</button>
+              </div>
+              <div class="setting-meta tiny muted">「自动」随手机或系统的深浅模式切换。</div>
+            </div>
+            <div class="setting-field">
+              <div class="setting-field-label">字号</div>
+              <div class="seg-control" role="radiogroup" aria-label="字号">
+                <button
+                  v-for="f in fontChoices" :key="f.key" type="button" class="seg-item"
+                  :class="{ 'is-on': fontScale === f.key }" role="radio" :aria-checked="fontScale === f.key"
+                  @click="chooseFont(f.key)"
+                >{{ f.label }}</button>
+              </div>
+              <div class="setting-meta tiny muted">只影响这台设备，不进备份。</div>
+            </div>
+            <div class="modal-foot modal-foot-split">
+              <span class="tiny muted">改完立即生效</span>
+              <button class="btn btn-primary" @click="showThemeModal = false">完成</button>
             </div>
           </div>
         </div>

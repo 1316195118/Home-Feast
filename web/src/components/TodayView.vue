@@ -24,7 +24,18 @@ const shareOpen = ref(false)
 const selectedDate = computed(() => state.selectedDate || state.today)
 const isViewingToday = computed(() => selectedDate.value === state.today)
 const orders = computed(() => state.plan.orders || [])
-const pickedDishIds = computed(() => new Set(orders.value.map((order) => order.dishId).filter(Boolean)))
+// 「已点」按当前餐次判断：同一道菜点进晚餐，不影响早餐推荐里再点一份。
+// 没手动选餐别（mealPick 为空，看全部）时按全天算。
+
+const pickedDishIds = computed(() => {
+  const pick = state.mealPick
+  return new Set(
+    orders.value
+      .filter((order) => !pick || (order.meal || '') === pick)
+      .map((order) => order.dishId)
+      .filter(Boolean),
+  )
+})
 // 餐别完全来自后端下发：名字、图标、结束时刻都能在设置里改，这里不写死。
 const meals = computed(() => normalizeMeals(state.meals))
 // 默认自动跟随当前时段；用户手动选过之后全局生效（菜谱页/详情弹窗点菜也归这一餐）。
@@ -482,7 +493,7 @@ async function surprise() {
 
 async function quickOrder(dish, event) {
   if (isPicked(dish)) {
-    actions.toast('这道菜已经在今日菜单里啦', 'warn')
+    actions.toast('这道菜这一餐已经在菜单里啦', 'warn')
     return
   }
   const rect = event?.currentTarget?.getBoundingClientRect?.()

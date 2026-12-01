@@ -707,7 +707,7 @@ const actions = {
     if (!result) return null
     const added = Number(result.added) || 0
     const skipped = Number(result.skipped) || 0
-    if (!added) toast('这些菜已经在今日菜单里啦', 'warn')
+    if (!added) toast('这些菜这一餐已经在菜单里啦', 'warn')
     else if (skipped) toast(`加回 ${added} 道，${skipped} 道已存在或已移除`, 'success')
     else toast(`已把 ${added} 道菜一次性加回今天`, 'success')
     return result
@@ -788,16 +788,17 @@ const actions = {
   // 手动选的餐别放在全局 state：今天页、菜谱卡片、菜品详情弹窗三个入口归到同一餐。
   setMealPick: (key) => { state.mealPick = key || '' },
   order: async (dishId, note = '', meal = '') => {
-    // 同一道菜今天已经在菜单里就不再重复添加；返回 true 让详情弹窗也能正常关闭
-    if ((state.plan.orders || []).some((o) => o.dishId === dishId)) {
-      toast('这道菜已经在今日菜单里啦', 'warn')
+    // 同一道菜只有「同一餐」里已经点过才跳过；不同餐可以各点一份（早/晚都吃同一道）。
+    const targetMeal = meal || state.mealPick || state.meal
+    if ((state.plan.orders || []).some((o) => o.dishId === dishId && (o.meal || '') === targetMeal)) {
+      toast('这道菜这一餐已经在菜单里啦', 'warn')
       return Promise.resolve(true)
     }
     if (!(await confirmAllergyConflicts(dishAllergyConflicts(dishId)))) return null
     return withSound(guard(
       () => api.addOrder(activeDate(), {
         dishId, userId: state.currentUserId, note,
-        meal: meal || state.mealPick || state.meal,
+        meal: targetMeal,
       }),
       '点好啦，等开饭 🍚', `order:${dishId}`,
     ), playAdd)
