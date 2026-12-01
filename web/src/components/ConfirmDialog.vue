@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useModalBehavior } from '../modal'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   title: { type: String, default: '请确认' },
@@ -25,7 +26,7 @@ useModalBehavior(() => { if (!props.busy) emit('cancel') }, root)
     <div class="modal confirm-modal" role="dialog" aria-modal="true" :aria-label="title">
       <div class="modal-head">
         <h2>{{ title }}</h2>
-        <button class="icon-btn" @click="emit('cancel')" aria-label="关闭">✕</button>
+        <button class="icon-btn" @click="emit('cancel')" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
       </div>
       <p class="confirm-msg">{{ message }}</p>
       <div class="modal-foot">

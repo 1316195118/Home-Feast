@@ -1,10 +1,11 @@
 // 家里吃点啥 · 离线缓存
 // /api/ 一律走网络；页面导航走 network-first；带 hash 的构建资源走 cache-first；
 // 菜品图片走 stale-while-revalidate：先秒开缓存，再在后台校验并更新。
-const CACHE = 'fm-shell-v6'
+const CACHE = 'fm-shell-v7'
 const SHELL = [
   '/', '/index.html', '/site.webmanifest',
   '/favicon.ico', '/apple-touch-icon.png', '/logo-192.png', '/logo-512.png',
+  '/boot-guard.js',
   '/dishes/homestyle.webp',
 ]
 const REVALIDATE_WORKERS = 2
@@ -35,7 +36,9 @@ async function networkFirst(request, fallbackKey = request) {
     const response = await fetch(request)
     if (response.ok) {
       const cache = await caches.open(CACHE)
-      await putIfFresh(cache, request, response)
+      // 导航请求统一落到 /index.html 一个 key：页面地址带 ?v=...、?from=pwa 时
+      // 每次都是新 URL，按原样 put 会让缓存里堆几十份同样的 HTML，白占配额。
+      await putIfFresh(cache, request.mode === 'navigate' ? '/index.html' : request, response)
     }
     return response
   } catch {
@@ -95,10 +98,24 @@ async function staleWhileRevalidate(request, event) {
   return (await fetchAndStore(request).catch(() => null)) || Response.error()
 }
 
+// 安装时除了固定壳，还要把当前 index.html 引用的主 JS/CSS 一起预缓存。
+// 否则会出现这种白屏：导航网络失败 → 回退缓存的 index.html（引用 index-abc.js）
+// → 但 index-abc.js 从没被访问过、不在缓存 → 脚本 404 → 页面空白。
+async function precacheShell(cache) {
+  await cache.addAll(SHELL)
+  try {
+    const res = await fetch('/index.html', { cache: 'reload' })
+    if (!res.ok) return
+    const html = await res.clone().text()
+    const assets = Array.from(html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g), (m) => m[1])
+    await Promise.all(assets.map((url) => cache.add(url).catch(() => {})))
+  } catch { /* 网络异常时保持基础壳，下次 activate 后由 cacheFirst 补齐 */ }
+}
+
 self.addEventListener('install', (event) => {
   // 注意：这里不再 skipWaiting()。新版本下载完后进入 waiting，
   // 等页面上的「更新」按钮发来 SKIP_WAITING 才接管，避免无声切换打断正在点菜的人。
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)))
+  event.waitUntil(caches.open(CACHE).then(precacheShell))
 })
 
 // 收到页面「立即接管」指令后，让等待中的新版本生效
@@ -109,7 +126,11 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // 只清自己的旧壳缓存（fm-shell-vN）。缩略图 bundle 用独立缓存 fm-thumbs-vN，
+      // 若在这里一并删掉，每次升级都会让 225 张图（约 9MB）全部重下。
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith('fm-shell-') && k !== CACHE).map((k) => caches.delete(k)),
+      ))
       .then(() => self.clients.claim()),
   )
 })

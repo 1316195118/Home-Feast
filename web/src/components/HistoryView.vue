@@ -1,6 +1,7 @@
 <script setup>
 import { inject, computed } from 'vue'
-import { friendlyDate, memberOf, cuisineIcon, cuisineName, mealOf, dutyNames, dayDutyIds } from '../utils'
+import { friendlyDate, memberOf, cuisineName, mealOf, dutyNames, dayDutyIds } from '../utils'
+import AppIcon from './AppIcon.vue'
 
 const { state, actions, pending } = inject('app')
 
@@ -45,7 +46,7 @@ const cuisineDist = computed(() => {
   }
   const total = [...map.values()].reduce((a, b) => a + b, 0) || 1
   return [...map.entries()]
-    .map(([k, n]) => ({ key: k, name: cuisineName(k, state.cuisines), icon: cuisineIcon(k, state.cuisines), n, pct: Math.round((n / total) * 100) }))
+    .map(([k, n]) => ({ key: k, name: cuisineName(k, state.cuisines), n, pct: Math.round((n / total) * 100) }))
     .sort((a, b) => b.n - a.n)
     .slice(0, 5)
 })
@@ -55,7 +56,7 @@ const cuisineDist = computed(() => {
   <section>
     <div class="section-head page-hero">
       <div>
-        <h1 class="section-title">🗓️ 吃过什么</h1>
+        <h1 class="section-title"><AppIcon name="history" :size="22" /> 吃过什么</h1>
       </div>
     </div>
 
@@ -67,7 +68,7 @@ const cuisineDist = computed(() => {
 
     <div v-if="plans.length" class="trend-card card">
       <div class="trend-head">
-        <span class="trend-title">📈 近 14 天点菜量</span>
+        <span class="trend-title"><AppIcon name="trend" :size="15" /> 近 14 天点菜量</span>
         <span class="tiny muted">共 {{ trendTotal }} 道</span>
       </div>
       <div class="trend-chart">
@@ -86,11 +87,11 @@ const cuisineDist = computed(() => {
 
     <div v-if="cuisineDist.length" class="dist-card card">
       <div class="trend-head">
-        <span class="trend-title">🍜 菜系分布</span>
+        <span class="trend-title"><AppIcon name="utensils" :size="15" /> 菜系分布</span>
         <span class="tiny muted">按历史点菜次数</span>
       </div>
       <div v-for="c in cuisineDist" :key="c.key" class="dist-row">
-        <span class="dist-name">{{ c.icon }} {{ c.name }}</span>
+        <span class="dist-name">{{ c.name }}</span>
         <div class="dist-track"><div class="dist-fill" :style="{ width: `${c.pct}%` }"></div></div>
         <span class="dist-pct">{{ c.pct }}%</span>
       </div>
@@ -110,9 +111,9 @@ const cuisineDist = computed(() => {
             >再来一桌</button>
           </div>
           <div class="tiny muted">
-            <template v-if="dayDutyIds(p, 'chefIds').length">👨‍🍳 {{ dutyNames(dayDutyIds(p, 'chefIds'), state.members) }} 掌勺</template>
+            <template v-if="dayDutyIds(p, 'chefIds').length"><AppIcon name="chef" :size="13" /> {{ dutyNames(dayDutyIds(p, 'chefIds'), state.members) }} 掌勺</template>
             <template v-else>掌勺人未定</template>
-            <template v-if="dayDutyIds(p, 'dishwasherIds').length">· 🧽 {{ dutyNames(dayDutyIds(p, 'dishwasherIds'), state.members) }} 洗碗</template>
+            <template v-if="dayDutyIds(p, 'dishwasherIds').length">· <AppIcon name="wash" :size="13" /> {{ dutyNames(dayDutyIds(p, 'dishwasherIds'), state.members) }} 洗碗</template>
           </div>
         </div>
         <div v-if="p.orders?.length" class="history-dishes">
@@ -120,11 +121,11 @@ const cuisineDist = computed(() => {
             <span v-if="mealOf(o.meal, state.meals)" class="history-meal">
               {{ mealOf(o.meal, state.meals).icon }} {{ mealOf(o.meal, state.meals).label }}
             </span>
-            {{ cuisineIcon(o.dishCuisine, state.cuisines) }} {{ o.dishName }}
+            {{ o.dishName }}
             <span class="muted tiny">{{ o.userName }}</span>
           </span>
         </div>
-        <p v-if="p.note" class="tiny muted mt-9">📝 {{ p.note }}</p>
+        <p v-if="p.note" class="tiny muted mt-9"><AppIcon name="comment" :size="12" /> {{ p.note }}</p>
       </article>
     </div>
     <div v-else class="empty">

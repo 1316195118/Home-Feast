@@ -54,16 +54,21 @@ export function imageSize(mode) {
   return 'thumb'
 }
 
-// withThumb 把用户上传的图换成 400px 缩略图地址；菜系封面本身就是小图，不动。
+// withThumb 把原图换成缩略图地址；菜系封面本身就是小图，不动。
 // 缩略图统一是 JPEG（后端用标准库编码），与原图的扩展名无关。
-function withThumb(url) {
+//
+// THUMB_REV 是缩略图规格版本：尺寸或压法一变就 +1。
+// 静态缩略图在 /dish-photo 下带一年 immutable 缓存，URL 不变的话
+// 浏览器和 Service Worker 会一直用旧图，界面看着「换了但没换」。
+const THUMB_REV = '3'
+export function withThumb(url) {
   if (url.startsWith('/uploads/')) {
     const rest = url.slice('/uploads/'.length)
     const dot = rest.lastIndexOf('.')
-    return '/uploads/thumb/' + (dot > 0 ? rest.slice(0, dot) : rest) + '.jpg'
+    return `/uploads/thumb/${dot > 0 ? rest.slice(0, dot) : rest}.jpg?v=${THUMB_REV}`
   }
   if (url.startsWith('/dish-photo/') && !url.startsWith('/dish-photo/thumb/')) {
-    return '/dish-photo/thumb/' + url.slice('/dish-photo/'.length)
+    return `/dish-photo/thumb/${url.slice('/dish-photo/'.length)}?v=${THUMB_REV}`
   }
   return url
 }

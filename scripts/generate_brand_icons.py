@@ -36,7 +36,7 @@ PUBLIC = ROOT / "web" / "public"
 def draw_icon(size: int) -> Image.Image:
     scale = 4
     s = size * scale
-    image = Image.new("RGBA", (s, s), "#fbf6ee")
+    image = Image.new("RGBA", (s, s), "#faf6ef")
     draw = ImageDraw.Draw(image)
     bg = (197, 90, 60, 255)
     ink = (98, 86, 74, 255)
@@ -82,7 +82,7 @@ def main() -> None:
     base = draw_icon(512).convert("RGBA")
     inner = int(512 * 0.8)
     scaled = base.resize((inner, inner), Image.Resampling.LANCZOS)
-    maskable = Image.new("RGBA", (512, 512), "#fbf6ee")
+    maskable = Image.new("RGBA", (512, 512), "#faf6ef")
     maskable.alpha_composite(scaled, ((512 - inner) // 2, (512 - inner) // 2))
     maskable.convert("RGB").save(PUBLIC / "logo-maskable-512.png", "PNG", optimize=True)
     outputs["logo-maskable-512.png"] = PUBLIC / "logo-maskable-512.png"
@@ -92,8 +92,12 @@ def main() -> None:
     for width, height in (
         (1170, 2532), (1179, 2556), (1290, 2796), (1125, 2436),
         (1242, 2688), (828, 1792), (750, 1334),
+        # 2024–2025 主流机型（ios-resolution.com 核对）：
+        # 402×874@3 = 16 Pro / 17 / 17 Pro / 18 Pro；440×956@3 = 16 Pro Max / 17 Pro Max / 18 Pro Max；
+        # 420×912@3 = iPhone Air；428×926@3 = 12/13 Pro Max、14 Plus
+        (1206, 2622), (1320, 2868), (1260, 2736), (1284, 2778),
     ):
-        startup = Image.new("RGB", (width, height), "#fbf6ee")
+        startup = Image.new("RGB", (width, height), "#faf6ef")
         lw = int(width * 0.30)
         lh = lw
         mark = base.resize((lw, lh), Image.Resampling.LANCZOS).convert("RGB")
@@ -116,8 +120,8 @@ def main() -> None:
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait-primary",
-        "background_color": "#fbf6ee",
-        "theme_color": "#fbf6ee",
+        "background_color": "#faf6ef",
+        "theme_color": "#faf6ef",
         "lang": "zh-CN",
         "icons": [
             {

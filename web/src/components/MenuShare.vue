@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useModalBehavior } from '../modal'
 import WeChatShareActions from './WeChatShareActions.vue'
+import AppIcon from './AppIcon.vue'
 
 // 今日菜单分享图：把今天点的菜、点菜人、当前餐的分工画成一张暖米纸风格的图。
 // 纯 canvas 绘制，不依赖任何库；生成后可直接分享或长按存相册。
@@ -108,8 +109,8 @@ const shareText = computed(() => {
   <div ref="root" class="modal-backdrop" @click.self="emit('close')">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="分享今日菜单">
       <div class="modal-head">
-        <h2>📤 {{ dayLabel }}菜单</h2>
-        <button class="icon-btn" aria-label="关闭" @click="emit('close')">✕</button>
+        <h2><AppIcon name="share" :size="18" /> {{ dayLabel }}菜单</h2>
+        <button class="icon-btn" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
       </div>
       <div class="shopping-preview">
         <img

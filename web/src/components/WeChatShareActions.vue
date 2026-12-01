@@ -4,6 +4,7 @@ import {
   canShareImageFile, copyPlainText, dataUrlToFile, downloadDataUrl,
   isWeChatBrowser, shareImageFile,
 } from '../share'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   imageData: { type: String, default: '' },
@@ -71,7 +72,7 @@ async function copyAgain() {
       <span>{{ busy ? '正在准备…' : '分享到微信' }}</span>
     </button>
     <button class="btn btn-soft btn-sm" type="button" :disabled="!imageData" @click="saveImage">
-      📱 {{ saveLabel }}
+      <AppIcon name="smartphone" :size="15" /> {{ saveLabel }}
     </button>
     <div v-if="guide" class="wechat-share-guide" role="status">
       <span class="wechat-guide-badge" aria-hidden="true">微信</span>

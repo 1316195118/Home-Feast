@@ -44,18 +44,6 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 .brand-name { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.3; }
 .brand-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
-/* 顶栏分享图标：44px 触控区，视觉与 user-switch 一致 */
-.top-icon-btn {
-  flex: none; width: 44px; height: 44px; padding: 0;
-  display: grid; place-items: center;
-  border: 1px solid var(--line); border-radius: 12px;
-  background: var(--surface); color: var(--ink-soft);
-  font-size: 1.1rem; cursor: pointer;
-  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-}
-.top-icon-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
-.top-icon-btn:active { transform: scale(0.94); }
-.top-icon-btn .app-icon { display: block; }
 .user-switch {
   display: flex; align-items: center; gap: 7px;
   min-width: 0; max-width: min(42vw, 280px);
@@ -252,7 +240,8 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 .order-row.done .order-thumb { opacity: 0.72; }
 .order-row.done .order-name { color: var(--ink-soft); }
 .order-row.done .order-name { text-decoration: line-through; }
-.order-thumb { width: 62px; height: 50px; flex: none; border-radius: 9px; overflow: hidden; background: var(--paper-deep); }
+/* 缩略图一律 4:3，和菜品卡、详情图同一个比例，cover 不再把左右切掉 */
+.order-thumb { width: 64px; height: 48px; flex: none; border-radius: 10px; overflow: hidden; background: var(--paper-deep); }
 .order-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .order-main { min-width: 0; flex: 1; }
 .order-name { font-weight: 700; font-size: 0.94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -390,7 +379,12 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 @media (hover: hover) {
   .dish-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--line-strong); }
 }
-.dish-photo { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-deep); }
+.dish-photo {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
+  background: var(--paper-deep);
+  /* 图与文字之间一条细线：与设置页的分组行同一套分隔方式，卡片不再「图直接糊在字上」 */
+  border-bottom: 1px solid var(--line);
+}
 /* 菜系封面与菜品写实图现在都是 4:3；contain 兜底其它比例的图，保证整张看全不被裁 */
 .dish-photo img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform var(--dur-pop) var(--ease); }
 /* 只有真有鼠标的设备才放大配图：触屏上 :hover 会粘住，图片会一直保持放大的状态 */
@@ -461,13 +455,17 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 /* ＋ 是纯装饰（整张卡片可点），半透明品牌色保留「加菜」提示但不抢画面 */
 .suggest-add::before { background: color-mix(in srgb, var(--brand) 58%, transparent); border-color: var(--badge-line); }
 .suggest-add .badge-ico { color: #fff; font-size: 0.92rem; font-weight: 800; opacity: 0.95; }
-.dish-body { padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.dish-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
 .dish-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .dish-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.5; min-height: 2.35em; }
 .dish-tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .dish-meta { font-size: 0.75rem; color: var(--muted); display: flex; gap: 10px; }
+.dish-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+.dish-meta-item .app-icon { flex: none; opacity: .8; }
 .dish-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
-.dish-foot .btn { flex: 1; }
+.dish-foot .btn { flex: 1; min-height: 38px; }
+/* 编辑按钮原来 44px 圆，和 38px 的药丸并排一高一矮；现在同高同圆角 */
+.dish-foot .dish-edit { width: 38px; height: 38px; flex: none; border-radius: 999px; }
 
 /* ---------- 家人 ---------- */
 .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
@@ -783,7 +781,10 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 .setting-details[open] summary { margin-bottom: 6px; }
 /* 卡片底部基线统一：输入行、状态行也落在与其他卡按钮相同的基线上，
    否则「家的名字」输入框紧贴描述、「数据与配置」状态吊在中间，9 张卡的下沿看起来参差 */
-.sc-name .setting-row-inline { margin-top: auto; padding-top: 14px; }
+.sc-name .setting-row-inline { margin-top: auto; padding-top: 14px; align-items: center; gap: 8px; }
+/* 输入框与保存按钮统一 44px：原来输入框 48、按钮 44，并排时上沿齐、下沿差一截 */
+.sc-name .setting-row-inline .input { height: 44px; padding-block: 0; }
+.sc-name .setting-row-inline .btn { height: 44px; min-height: 44px; padding-inline: 18px; }
 .sc-storage .setting-meta { margin-top: auto; padding-top: 12px; }
 
 /* ---------- 关于与版权（二级弹窗）：素材来源逐条列清 ---------- */
@@ -986,6 +987,24 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 
 /* ---------- 购物清单 ---------- */
 .panel-head-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+/* 今日菜单分享：宽屏排在动作区最右，手机上吸到卡片右上角（见 720px 断点） */
+.panel-share-btn {
+  width: 38px; height: 38px; flex: none;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.panel-share-btn:hover {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+  color: var(--brand-dark);
+}
+.panel-share-btn:active { transform: scale(0.92); }
+.panel-share-btn .app-icon { display: block; }
 .shopping-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; max-height: 46dvh; overflow-y: auto; margin-top: 12px; }
 .shopping-list-summary {
   position: sticky; top: 0; z-index: 2;
@@ -1398,8 +1417,7 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   .brand { gap: 9px; }
   .brand-mark { width: 36px; height: 36px; font-size: 1.24rem; border-radius: 12px; }
   .brand-name { font-size: 1rem; }
-  .brand-sub { display: none; }
-  .user-switch-label { display: none; }
+  .brand-sub, .user-switch-label { display: none; }
   .user-switch { padding: 3px 4px 3px 8px; }
   .user-switch select { font-size: 16px; padding: 6px 4px; min-height: 44px; }
 
@@ -1626,9 +1644,10 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   .settings-section-grid { grid-template-columns: 1fr; gap: 0; }
   .setting-card-wide { grid-column: auto; }
   .setting-card { min-height: 0; padding: 12px 2px 16px; border-radius: 0; }
+  /* 特性卡与普通卡同宽：原来左右各外扩 4px，「在线更新」会比别的卡宽 8px */
   .setting-card-feature {
-    margin-inline: -4px;
-    padding: 12px 8px 16px;
+    margin: 0 0 10px;
+    padding: 12px 12px 16px;
     border-radius: var(--radius);
   }
   .settings-section .cuisine-manage-btn {
@@ -1779,7 +1798,7 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   .brand { gap: 9px; }
   .brand-mark { width: 36px; height: 36px; font-size: 1.24rem; border-radius: 12px; }
   .brand-name { font-size: 1rem; }
-  .brand-sub, .user-switch-label { display: none; }
+  .user-switch-label { display: none; }
   .user-switch { padding: 2px 4px 2px 8px; }
   .user-switch select { min-height: 40px; padding: 5px 4px; font-size: 16px; }
   .tabs {
@@ -2743,6 +2762,49 @@ html[data-theme="dark"] .update-banner {
 @keyframes fab-pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
 /* 已下单抽屉 */
 .order-panel { max-width: 520px; max-height: 82vh; max-height: 82dvh; overflow: hidden; display: flex; flex-direction: column; }
+/* 日期切换条：已下单可以前后翻，明天/后天的菜单也能在这里直接看和点 */
+.order-day-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.day-step {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.day-step:hover:not(:disabled) {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+  color: var(--brand-dark);
+}
+.day-step:active:not(:disabled) { transform: scale(0.92); }
+.day-step:disabled { opacity: 0.34; cursor: not-allowed; }
+.day-now { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.day-now b { font-size: 0.92rem; font-weight: 700; }
+.day-word {
+  font-size: 0.7rem; font-weight: 700; line-height: 1.5;
+  color: var(--brand-dark); background: var(--brand-soft);
+  border-radius: 999px; padding: 1px 8px;
+}
+.day-today {
+  flex: none; padding: 7px 12px; min-height: 34px;
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--brand-dark); background: var(--brand-soft);
+  border: 0; border-radius: 999px;
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.day-today:hover { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); }
+.day-today:active { transform: scale(0.96); }
+@media (max-width: 720px) {
+  .day-step { width: 44px; height: 44px; }
+  .day-today { min-height: 44px; }
+}
 .order-meal-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 14px 10px; }
 .order-meal-tabs .chip { padding: 4px 10px; font-size: .74rem; }
 .order-panel-list { overflow-y: auto; padding: 2px 14px 14px; }
@@ -2762,7 +2824,7 @@ html[data-theme="dark"] .update-banner {
 }
 .order-panel-row.done .opr-main { color: var(--ink-soft); }
 .order-panel-row.done .opr-name { text-decoration: line-through; }
-.order-panel-row img { width: 46px; height: 42px; flex: none; border-radius: 7px; object-fit: cover; }
+.order-panel-row img { width: 48px; height: 36px; flex: none; border-radius: 9px; object-fit: cover; }
 .opr-main { flex: 1; min-width: 0; }
 .opr-name { font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opr-meta { margin-top: 2px; }
@@ -2856,6 +2918,16 @@ html[data-theme="dark"] .update-banner {
   }
   .panel-head > .panel-head-actions::-webkit-scrollbar { display: none; }
   .panel-head > .panel-head-actions .btn { flex: 0 0 auto; }
+  /* 分享图标吸在今日菜单卡片右上角：不跟动作区横滑，一眼就能找到 */
+  #today-menu-panel { position: relative; }
+  #today-menu-panel .panel-share-btn {
+    position: absolute; top: 9px; right: 9px; z-index: 3;
+    width: 36px; height: 36px;
+    background: var(--surface-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  /* 标题行右侧留出图标位，副标题不会钻到按钮底下 */
+  #today-menu-panel .panel-head > div:first-child { padding-right: 46px; }
 }
 
 /* 在线更新：代理配置 */
@@ -2880,15 +2952,18 @@ html[data-theme="dark"] .update-banner {
 .update-option b { font-size: .88rem; }
 .update-option .block { display: block; margin-top: 3px; }
 
-/* 在线更新卡片：按钮之间要留间距，「更新设置」不再紧贴上一行 */
+/* 在线更新卡片：检查与更新/强制重装等宽平分一行，
+   之前按内容宽度撑开，「正在检查…」和「强制重装」一宽一窄，看着像两种控件 */
 .sc-update .update-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 10px;
 }
-.sc-update .update-actions .btn { flex: 0 1 auto; }
+.sc-update .update-actions .btn { width: 100%; }
+/* 只剩一个按钮时（例如已是最新且隐藏检查）占满整行 */
+.sc-update .update-actions .btn:only-child { grid-column: 1 / -1; }
 .sc-update .cuisine-manage-btn { margin-top: 10px; }
 @media (max-width: 640px) {
   .menu-filter-status { flex-basis: auto; justify-content: flex-end; }

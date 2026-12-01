@@ -8,6 +8,7 @@ import {
 import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
 import WeChatShareActions from './WeChatShareActions.vue'
+import AppIcon from './AppIcon.vue'
 
 const emit = defineEmits(['close'])
 const props = defineProps({
@@ -279,8 +280,8 @@ function buildImage() {
   <div ref="root" class="modal-backdrop" @click.self="emit('close')">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="购物清单">
       <div class="modal-head">
-        <h2>🛒 购物清单</h2>
-        <button class="icon-btn" aria-label="关闭" @click="emit('close')">✕</button>
+        <h2><AppIcon name="cart" :size="18" /> 购物清单</h2>
+        <button class="icon-btn" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
       </div>
       <p class="setting-desc">
         {{ scopeTitle }}按配料自动归并，用量已按 {{ people }} 人份换算；勾选状态全家实时共享。
@@ -291,10 +292,10 @@ function buildImage() {
             <option v-for="n in [2, 3, 4, 5, 6, 7, 8]" :key="n" :value="n">{{ n }} 人</option>
           </select>
         </label>
-        <span v-if="coveredCount" class="shopping-covered">🧊 冰箱库存已覆盖 {{ coveredCount }} 项，无需购买</span>
+        <span v-if="coveredCount" class="shopping-covered"><AppIcon name="fridge" :size="13" /> 冰箱库存已覆盖 {{ coveredCount }} 项，无需购买</span>
         <span class="tiny muted">采购条目：{{ list.length }} 项</span>
       </div>
-      <p v-if="preciseCount" class="shopping-precise">📏 {{ preciseCount }} 道菜用量已精确到克/毫升（公共菜谱数据），「少许」不再是猜的。</p>
+      <p v-if="preciseCount" class="shopping-precise"><AppIcon name="ruler" :size="13" /> {{ preciseCount }} 道菜用量已精确到克/毫升（公共菜谱数据），「少许」不再是猜的。</p>
       <div v-if="list.length" class="shopping-list">
         <div class="shopping-list-summary">
           <div class="shopping-progress-copy">
@@ -326,7 +327,7 @@ function buildImage() {
               <input type="checkbox" :checked="checkedToday(item.text)" @change="toggle(item.text)" />
               <span class="shopping-name">{{ item.text }}</span>
               <span v-if="checkedBefore(item.text) && !checkedToday(item.text)" class="shopping-before" :title="`${markOf(item.text)?.date} 买过，今天点菜后又出现在清单`">昨天买过</span>
-              <span v-if="item.inPantry" class="shopping-pantry" title="冰箱里已有库存">🧊 冰箱有{{ item.pantryStock?.quantity ? ` ${item.pantryStock.quantity}${item.pantryStock.unit}` : '' }}</span>
+              <span v-if="item.inPantry" class="shopping-pantry" title="冰箱里已有库存"><AppIcon name="fridge" :size="12" /> 冰箱有{{ item.pantryStock?.quantity ? ` ${item.pantryStock.quantity}${item.pantryStock.unit}` : '' }}</span>
               <span v-if="item.pantryDeducted" class="shopping-deducted" title="采购量已扣除冰箱库存">已扣库存</span>
               <span v-if="item.amount" class="shopping-amount">{{ item.amount }}</span>
               <span v-if="item.count > 1" class="shopping-count">×{{ item.count }}</span>
@@ -345,8 +346,8 @@ function buildImage() {
         <span class="empty-icon">🧺</span>{{ coveredCount ? '冰箱库存已经覆盖这份清单' : '还没点菜，或者这些菜还没填配料' }}
       </div>
       <div class="setting-actions">
-        <button class="btn btn-soft btn-sm" :disabled="!list.length" @click="copyList">📋 复制清单</button>
-        <button class="btn btn-soft btn-sm" :disabled="!list.length" @click="buildImage">🖼️ 生成清单图</button>
+        <button class="btn btn-soft btn-sm" :disabled="!list.length" @click="copyList"><AppIcon name="clipboard" :size="15" /> 复制清单</button>
+        <button class="btn btn-soft btn-sm" :disabled="!list.length" @click="buildImage"><AppIcon name="image" :size="15" /> 生成清单图</button>
         <WeChatShareActions
           v-if="preview" :image-data="preview" :filename="`购物清单-${scopeDate}.png`"
           :title="scopeTitle" :text="shareText"

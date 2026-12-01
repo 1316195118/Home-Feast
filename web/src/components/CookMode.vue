@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useModalBehavior } from '../modal'
+import AppIcon from './AppIcon.vue'
 
 // 烹饪模式：做饭时手上是油，只能扫一眼屏幕。
 // 一步一屏、大字号、大按钮，能左右滑动；进入时申请屏幕常亮，退出立刻释放。
@@ -109,14 +110,14 @@ function finish() {
         <div class="cook-title">
           <b>{{ dish.name }}</b>
           <span class="cook-progress">{{ Math.min(idx + 1, total) }} / {{ total }}</span>
-          <span v-if="lockOk" class="cook-lock">🔆 屏幕常亮</span>
+          <span v-if="lockOk" class="cook-lock"><AppIcon name="sun" :size="13" /> 屏幕常亮</span>
         </div>
         <div class="cook-tools">
           <div class="cook-font">
             <button type="button" aria-label="缩小字号" :disabled="fontScale <= 1.1" @click="changeFont(-0.1)">A−</button>
             <button type="button" aria-label="放大字号" :disabled="fontScale >= 2.2" @click="changeFont(0.1)">A+</button>
           </div>
-          <button class="icon-btn" type="button" aria-label="退出做菜" @click="emit('close')">✕</button>
+          <button class="icon-btn" type="button" aria-label="退出做菜" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
         </div>
       </header>
 
@@ -133,13 +134,13 @@ function finish() {
               :style="{ fontSize: `${fontScale}rem` }"
             >{{ steps[idx] }}</p>
             <button class="cook-check" type="button" :class="{ 'is-done': doneSet.has(idx) }" @click="toggleDone(idx)">
-              {{ doneSet.has(idx) ? '✓ 这步做完了' : '标记这步做完' }}
+              <AppIcon :name="doneSet.has(idx) ? 'check' : 'circle'" :size="14" /> {{ doneSet.has(idx) ? '这步做完了' : '标记这步做完' }}
             </button>
           </div>
         </Transition>
 
         <details class="cook-ingredients">
-          <summary>🧺 配料（{{ recipe.ingredients.length }} 样）</summary>
+          <summary><AppIcon name="basket" :size="14" /> 配料（{{ recipe.ingredients.length }} 样）</summary>
           <ul>
             <li v-for="(ing, i) in recipe.ingredients" :key="i">{{ ing }}</li>
           </ul>
@@ -149,7 +150,7 @@ function finish() {
       <footer class="cook-foot">
         <button class="btn btn-soft cook-btn" type="button" :disabled="idx === 0" @click="go(-1)">上一步</button>
         <button v-if="!isLast" class="btn btn-primary cook-btn" type="button" @click="go(1)">下一步</button>
-        <button v-else class="btn btn-primary cook-btn" type="button" @click="finish">做好了 🍽️</button>
+        <button v-else class="btn btn-primary cook-btn" type="button" @click="finish"><AppIcon name="utensils" :size="15" /> 做好了</button>
       </footer>
     </div>
   </div>

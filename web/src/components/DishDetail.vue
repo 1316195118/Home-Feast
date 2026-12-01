@@ -1,10 +1,11 @@
 <script setup>
 import { inject, computed, ref } from 'vue'
-import { cuisineName, cuisineIcon, spicyText, artStyle } from '../utils'
+import { cuisineName, spicyText, artStyle } from '../utils'
 import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
 import CookMode from './CookMode.vue'
 import DishPhoto from './DishPhoto.vue'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   dish: { type: Object, required: true },
@@ -68,7 +69,7 @@ function order() {
     <div class="modal modal-wide dish-detail" role="dialog" aria-modal="true" :aria-label="dish.name">
       <div class="modal-head">
         <h2>{{ dish.name }}</h2>
-        <button class="icon-btn" @click="emit('close')" aria-label="关闭">✕</button>
+        <button class="icon-btn" @click="emit('close')" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
       </div>
 
       <div class="detail-top">
@@ -82,8 +83,8 @@ function order() {
         <div class="detail-info">
           <p class="detail-desc">{{ dish.desc || '家里人都懂的一道菜' }}</p>
           <div class="detail-meta">
-            <span class="tag">{{ cuisineIcon(dish.cuisine, state.cuisines) }} {{ cuisine }}</span>
-            <span class="tag">⏱ {{ dish.minutes || 20 }} 分钟</span>
+            <span class="tag">{{ cuisine }}</span>
+            <span class="tag"><AppIcon name="timer" :size="13" /> {{ dish.minutes || 20 }} 分钟</span>
             <span class="tag" v-if="dish.spicy > 0">{{ spicyText(dish.spicy) }}</span>
           </div>
           <div class="dish-tags" v-if="(dish.tags || []).length">
@@ -94,8 +95,8 @@ function order() {
               <span v-if="ordering" class="btn-spinner btn-spinner-light" aria-hidden="true" />
               {{ ordering ? '添加中…' : '＋ 点这道' }}
             </button>
-            <button v-if="editable" class="btn btn-soft btn-sm" @click="emit('edit', dish)">✏️ 改做法</button>
-            <button v-if="recipe.steps.length" class="btn btn-soft btn-sm" @click="cookOpen = true">🔥 开始做菜</button>
+            <button v-if="editable" class="btn btn-soft btn-sm" @click="emit('edit', dish)"><AppIcon name="pencil" :size="15" />改做法</button>
+            <button v-if="recipe.steps.length" class="btn btn-soft btn-sm" @click="cookOpen = true"><AppIcon name="flame" :size="15" />开始做菜</button>
           </div>
           <div class="detail-rating">
             <span class="detail-rating-label">做过之后</span>
@@ -112,14 +113,14 @@ function order() {
       <template v-if="recipe.ingredients.length || recipe.steps.length">
         <div class="detail-cols">
           <section class="recipe-col">
-            <h3 class="recipe-title">🧺 配料</h3>
+            <h3 class="recipe-title"><AppIcon name="basket" :size="15" /> 配料</h3>
             <ul class="recipe-ingredients" v-if="recipe.ingredients.length">
               <li v-for="(item, i) in recipe.ingredients" :key="i">{{ item }}</li>
             </ul>
             <p v-else class="tiny muted">还没填配料</p>
           </section>
           <section class="recipe-col">
-            <h3 class="recipe-title">👩‍🍳 做法</h3>
+            <h3 class="recipe-title"><AppIcon name="chef" :size="15" /> 做法</h3>
             <ol class="recipe-steps" v-if="recipe.steps.length">
               <li v-for="(step, i) in recipe.steps" :key="i">{{ step }}</li>
             </ol>
@@ -130,7 +131,7 @@ function order() {
           {{ recipe.custom ? '这是你们家自己记下的做法' : '家常做法参考，可按自家口味在「改做法」里调整' }}
         </p>
         <section class="recipe-tips">
-          <h3 class="recipe-title">🧑‍🍳 下厨小贴士</h3>
+          <h3 class="recipe-title"><AppIcon name="chef" :size="15" /> 下厨小贴士</h3>
           <ul>
             <li v-for="(t, i) in tips" :key="i">{{ t }}</li>
           </ul>

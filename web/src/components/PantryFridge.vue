@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
 import PantryImage from './PantryImage.vue'
+import AppIcon from './AppIcon.vue'
 import { pantryGroups } from '../utils'
 
 const props = defineProps({
@@ -417,8 +418,8 @@ onUnmounted(() => {
                 </div>
               </div>
               <div class="rf-magnets">
-                <button class="rf-magnet" type="button" title="去菜谱点菜" @click.stop="emit('sticker', 'menu')">📖</button>
-                <button class="rf-magnet" type="button" title="看购物清单" @click.stop="emit('sticker', 'shopping')">🛒</button>
+                <button class="rf-magnet" type="button" title="去菜谱点菜" @click.stop="emit('sticker', 'menu')"><AppIcon name="menu" :size="17" /></button>
+                <button class="rf-magnet" type="button" title="看购物清单" @click.stop="emit('sticker', 'shopping')"><AppIcon name="cart" :size="17" /></button>
               </div>
             </div>
           </div>
@@ -433,7 +434,7 @@ onUnmounted(() => {
             <div class="rf-door-face">
               <span class="rf-handle right"></span>
               <div class="rf-door-badge"><b>今日</b><span>好好吃饭</span></div>
-              <button class="rf-magnet week" type="button" title="生成一周菜单" @click.stop="emit('sticker', 'week')">🗓️</button>
+              <button class="rf-magnet week" type="button" title="生成一周菜单" @click.stop="emit('sticker', 'week')"><AppIcon name="calendar" :size="17" /></button>
             </div>
           </div>
 
@@ -446,9 +447,9 @@ onUnmounted(() => {
     </div>
 
     <div class="real-fridge-meta" aria-live="polite">
-      <span class="rf-total">🧊 <b :key="`count-${items.length}`">{{ items.length }}</b> 样</span>
-      <button class="rf-chip" :class="{ active: view === 'cold' }" type="button" @click="setView('cold')">🥬 冷藏 {{ coldCount }}</button>
-      <button class="rf-chip" :class="{ active: view === 'freeze' }" type="button" @click="setView('freeze')">❄ 冷冻 {{ freezeItems.length }}</button>
+      <span class="rf-total"><AppIcon name="fridge" :size="14" /> <b :key="`count-${items.length}`">{{ items.length }}</b> 样</span>
+      <button class="rf-chip" :class="{ active: view === 'cold' }" type="button" @click="setView('cold')"><AppIcon name="leaf" :size="13" /> 冷藏 {{ coldCount }}</button>
+      <button class="rf-chip" :class="{ active: view === 'freeze' }" type="button" @click="setView('freeze')"><AppIcon name="snowflake" :size="13" /> 冷冻 {{ freezeItems.length }}</button>
       <span class="rf-sep">·</span>
       <span>菜谱 <b :key="`hit-${hitCount}`">{{ hitCount }}</b> 道用得上</span>
       <button v-if="!allOpen" class="rf-open-all" type="button" @click="openEverything">全部打开</button>

@@ -4,6 +4,7 @@ import { api, setAccessCode } from '../api'
 import { isCuisineHidden, DEFAULT_MEALS, mealEndMinutes, normalizeMeals, mealIconChoices, WEEKDAYS, isLanHost, imageSize } from '../utils'
 import { useModalBehavior } from '../modal'
 import HelpTip from './HelpTip.vue'
+import AppIcon from './AppIcon.vue'
 import { themeChoices, currentThemeMode, setThemeMode, fontChoices, currentFontScale, setFontScale } from '../theme'
 import { shake, bounce } from '../feedback'
 
@@ -24,9 +25,9 @@ function chooseTheme(mode, event) {
   themeMode.value = setThemeMode(mode, anchor)
 }
 const realtimeText = computed(() => ({
-  online: '🟢 已连接', connecting: '🟡 连接中', reconnecting: '🟡 断线重连中',
-  unsupported: '⚪ 浏览器不支持', off: '⚪ 未开启',
-}[state.realtime] || '⚪ 未开启'))
+  online: '已连接', connecting: '连接中', reconnecting: '断线重连中',
+  unsupported: '浏览器不支持', off: '未开启',
+}[state.realtime] || '未开启'))
 
 // ---------- 自动备份 ----------
 const backups = ref([])
@@ -74,10 +75,10 @@ const buildDay = computed(() => (state.buildTime || '').slice(0, 10))
 
 // 设置项较多，用页面内快捷导航直达四组配置，不把功能藏进页签。
 const settingsCategories = [
-  { id: 'family', icon: '🏠', title: '家庭与日常', hint: '名字 · 用餐 · 排班', count: 3 },
-  { id: 'display', icon: '🍽️', title: '菜谱与显示', hint: '菜系 · 配图 · 外观', count: 3 },
-  { id: 'data', icon: '🛡️', title: '安全与数据', hint: '口令 · 备份 · 存储', count: 3 },
-  { id: 'system', icon: '⬆️', title: '系统与更新', hint: '更新 · 版本 · 关于', count: 3 },
+  { id: 'family', icon: 'home', title: '家庭与日常', hint: '名字 · 用餐 · 排班', count: 3 },
+  { id: 'display', icon: 'utensils', title: '菜谱与显示', hint: '菜系 · 配图 · 外观', count: 3 },
+  { id: 'data', icon: 'shield', title: '安全与数据', hint: '口令 · 备份 · 存储', count: 3 },
+  { id: 'system', icon: 'arrow-up', title: '系统与更新', hint: '更新 · 版本 · 关于', count: 3 },
 ]
 const activeSettingsSection = ref(settingsCategories[0].id)
 let settingsScrollFrame = 0
@@ -161,12 +162,12 @@ const updateStatusLabel = computed(() => ({
   idle: '更新状态',
 }[updateVisualState.value]))
 const updateStatusIcon = computed(() => ({
-  error: '!',
-  working: updateProgress.value >= 85 ? '↻' : '↓',
-  checking: '↻',
-  available: '↑',
-  success: '✓',
-  idle: '·',
+  error: 'alert',
+  working: updateProgress.value >= 85 ? 'refresh' : 'arrow-down',
+  checking: 'refresh',
+  available: 'arrow-up',
+  success: 'check',
+  idle: 'clock',
 }[updateVisualState.value]))
 const updateTagText = computed(() => {
   if (updateVisualState.value === 'error') return '需处理'
@@ -416,9 +417,9 @@ const imageMode = computed(() => state.settings.imageMode || 'auto')
 const lanNow = computed(() => isLanHost())
 const currentModeLabel = computed(() => imageSize(imageMode.value) === '' ? '原图' : '缩略图')
 const imageChoices = [
-  { key: 'auto', label: '智能', icon: '⚡', hint: '列表缩略图秒开 · 详情自动原图' },
-  { key: 'full', label: '原图', icon: '🖼️', hint: '始终加载清晰原图' },
-  { key: 'thumb', label: '省流量', icon: '📶', hint: '始终加载缩略图' },
+  { key: 'auto', label: '智能', icon: 'bolt', hint: '列表缩略图秒开 · 详情自动原图' },
+  { key: 'full', label: '原图', icon: 'image', hint: '始终加载清晰原图' },
+  { key: 'thumb', label: '省流量', icon: 'signal', hint: '始终加载缩略图' },
 ]
 function chooseImageMode(m) {
   if (imageMode.value === m) return
@@ -698,7 +699,7 @@ async function saveRoster() {
   <section class="settings-screen">
     <div class="section-head settings-head">
       <div class="settings-head-copy">
-        <h1 class="section-title">⚙️ 设置</h1>
+        <h1 class="section-title"><AppIcon name="settings" :size="22" /> 设置</h1>
         <div class="section-sub">数据都在你自己的设备里：家庭信息、菜系、时段、排班、口令与备份</div>
       </div>
       <span class="settings-local-pill">
@@ -719,7 +720,7 @@ async function saveRoster() {
         @click="jumpToSettings(category.id)"
       >
         <span class="settings-jump-index" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
-        <span class="settings-jump-icon" aria-hidden="true">{{ category.icon }}</span>
+        <span class="settings-jump-icon" aria-hidden="true"><AppIcon :name="category.icon" :size="20" /></span>
         <span class="settings-jump-copy">
           <b>{{ category.title }}</b>
           <small>{{ category.hint }}</small>
@@ -738,7 +739,7 @@ async function saveRoster() {
         tabindex="-1"
       >
         <header class="settings-section-head">
-          <span class="settings-section-icon" aria-hidden="true">🏠</span>
+          <span class="settings-section-icon" aria-hidden="true"><AppIcon name="home" :size="20" /></span>
           <div class="settings-section-copy">
             <h3 id="settings-family-title">家庭与日常</h3>
             <p>家里的称呼、吃饭时间和每周分工。</p>
@@ -748,20 +749,20 @@ async function saveRoster() {
 
         <div class="settings-section-grid settings-family-grid">
           <div class="setting-card setting-card-wide sc-name">
-        <div class="setting-title">🏠 家的名字</div>
+        <div class="setting-title"><AppIcon name="home" :size="16" /> 家的名字</div>
         <p class="setting-desc">显示在左上角，改成你们家习惯的叫法。</p>
         <div class="setting-row setting-row-inline">
           <input v-model="familyName" class="input" maxlength="24" aria-label="家的名字" @keyup.enter="saveName" />
           <button class="btn btn-primary btn-sm" :disabled="pending('settings')" @click="saveName">
             <span v-if="pending('settings')" class="btn-spinner btn-spinner-light" aria-hidden="true" />
-            {{ pending('settings') ? '保存中' : '保存名字' }}
+            {{ pending('settings') ? '保存中' : '保存' }}
           </button>
         </div>
       </div>
 
           <div class="setting-card setting-row-layout sc-roster">
         <div class="setting-title">
-          📅 每周掌勺排班
+          <AppIcon name="calendar" :size="16" /> 每周掌勺排班
           <span class="tag setting-title-tag" :class="rosterEnabled ? 'tag-green' : ''">
             {{ rosterEnabled ? '已开启' : '未开启' }}
           </span>
@@ -778,7 +779,7 @@ async function saveRoster() {
       </div>
 
           <div class="setting-card setting-row-layout sc-meals">
-        <div class="setting-title">🕐 用餐时段</div>
+        <div class="setting-title"><AppIcon name="clock" :size="16" /> 用餐时段</div>
         <p class="setting-desc">
           给每一餐起名字、定收起时间；过了时间，今天这一餐的菜会自动从今日菜单收起，历史记录仍保留。
         </p>
@@ -800,7 +801,7 @@ async function saveRoster() {
         tabindex="-1"
       >
         <header class="settings-section-head">
-          <span class="settings-section-icon" aria-hidden="true">🍽️</span>
+          <span class="settings-section-icon" aria-hidden="true"><AppIcon name="utensils" :size="20" /></span>
           <div class="settings-section-copy">
             <h3 id="settings-display-title">菜谱与显示</h3>
             <p>控制菜谱范围，以及这台设备上的图片和外观。</p>
@@ -810,7 +811,7 @@ async function saveRoster() {
 
         <div class="settings-section-grid settings-display-grid">
           <div class="setting-card setting-row-layout sc-cuisine">
-        <div class="setting-title">🍽️ 菜系显示</div>
+        <div class="setting-title"><AppIcon name="utensils" :size="16" /> 菜系显示</div>
         <p class="setting-desc">
           选择菜谱里显示哪些菜系 <HelpTip text="关掉的菜系在分类栏和「全部」里都不再出现，想看回来随时打开；用 ↑↓ 调整它们在顶部的顺序。" />
         </p>
@@ -823,7 +824,7 @@ async function saveRoster() {
 
           <div class="setting-card sc-image">
         <div class="setting-title">
-          🖼️ 配图清晰度
+          <AppIcon name="image" :size="16" /> 配图清晰度
           <span class="tag setting-title-tag" :class="lanNow ? 'tag-green' : ''">
             {{ lanNow ? '局域网' : '外网' }} · 当前{{ currentModeLabel }}
           </span>
@@ -836,13 +837,13 @@ async function saveRoster() {
             v-for="c in imageChoices" :key="c.key" class="btn btn-sm"
             :class="imageMode === c.key ? 'btn-primary' : 'btn-soft'"
             :aria-pressed="imageMode === c.key" :title="c.hint" @click="chooseImageMode(c.key)"
-          >{{ c.icon }} {{ c.label }}</button>
+          ><AppIcon :name="c.icon" :size="15" /> {{ c.label }}</button>
         </div>
         <div class="setting-meta tiny muted">{{ imageChoices.find((c) => c.key === imageMode)?.hint }}</div>
       </div>
 
           <div class="setting-card setting-card-wide sc-theme">
-        <div class="setting-title">🌙 外观</div>
+        <div class="setting-title"><AppIcon name="moon" :size="16" /> 外观</div>
         <p class="setting-desc">
           主题与字号只影响这台设备 <HelpTip text="选「自动」会随手机或系统的深浅模式切换；字号三档改的是全站文字大小，两项设置都记在本机，不进备份。" />
         </p>
@@ -851,7 +852,7 @@ async function saveRoster() {
             v-for="t in themeChoices" :key="t.key" class="btn btn-sm"
             :class="themeMode === t.key ? 'btn-primary' : 'btn-soft'"
             :aria-pressed="themeMode === t.key" :title="t.label" @click="chooseTheme(t.key, $event)"
-          >{{ t.icon }} {{ t.short }}</button>
+          ><AppIcon :name="t.icon" :size="15" /> {{ t.short }}</button>
         </div>
         <div class="font-row">
           <span class="font-label">字号</span>
@@ -875,7 +876,7 @@ async function saveRoster() {
         tabindex="-1"
       >
         <header class="settings-section-head">
-          <span class="settings-section-icon" aria-hidden="true">🛡️</span>
+          <span class="settings-section-icon" aria-hidden="true"><AppIcon name="shield" :size="20" /></span>
           <div class="settings-section-copy">
             <h3 id="settings-data-title">安全与数据</h3>
             <p>口令与备份放一起，数据位置和同步状态也能随时确认。</p>
@@ -886,7 +887,7 @@ async function saveRoster() {
         <div class="settings-section-grid settings-data-grid">
           <div class="setting-card setting-row-layout sc-access">
         <div class="setting-title">
-          🔒 访问口令
+          <AppIcon name="lock" :size="16" /> 访问口令
           <span class="tag setting-title-tag" :class="state.accessRequired ? 'tag-green' : ''">
             {{ state.accessRequired ? '已开启' : '未开启' }}
           </span>
@@ -908,7 +909,7 @@ async function saveRoster() {
 
           <div class="setting-card sc-backup">
         <div class="setting-title">
-          💾 备份与恢复
+          <AppIcon name="save" :size="16" /> 备份与恢复
           <span class="tag setting-title-tag" :class="autoBackup ? 'tag-green' : ''">
             {{ autoBackup ? '自动备份中' : '仅手动' }}
           </span>
@@ -927,7 +928,7 @@ async function saveRoster() {
       </div>
 
           <div class="setting-card setting-card-wide sc-storage">
-        <div class="setting-title">📂 数据与配置在哪</div>
+        <div class="setting-title"><AppIcon name="folder" :size="16" /> 数据与配置在哪</div>
         <p class="setting-desc">
           两个平级目录，换机器挂回去即可 <HelpTip text="data/ 存菜品、成员、计划、口令哈希与图片；config/ 存设置。都是纯文本，不依赖数据库，无需迁移。" />
         </p>
@@ -939,7 +940,7 @@ async function saveRoster() {
           </div>
         </details>
         <div class="setting-meta tiny muted">
-          🔄 多人实时同步：<b>{{ realtimeText }}</b>
+          <AppIcon name="refresh" :size="13" /> 多人实时同步：<b>{{ realtimeText }}</b>
         </div>
       </div>
         </div>
@@ -953,7 +954,7 @@ async function saveRoster() {
         tabindex="-1"
       >
         <header class="settings-section-head">
-          <span class="settings-section-icon" aria-hidden="true">⬆️</span>
+          <span class="settings-section-icon" aria-hidden="true"><AppIcon name="arrow-up" :size="20" /></span>
           <div class="settings-section-copy">
             <h3 id="settings-system-title">系统与更新</h3>
             <p>检查与安装更新，查看每次改了什么，以及素材授权说明。</p>
@@ -965,7 +966,7 @@ async function saveRoster() {
           <div ref="updateCard" class="setting-card setting-card-wide setting-card-feature sc-update" :class="`is-${updateVisualState}`">
         <span class="update-card-aura" aria-hidden="true"></span>
         <div class="setting-title">
-          ⬆️ 在线更新
+          <AppIcon name="arrow-up" :size="16" /> 在线更新
           <span class="tag setting-title-tag" :class="updateTagClass">
             {{ updateTagText }}
           </span>
@@ -991,7 +992,7 @@ async function saveRoster() {
             <span
               class="update-state-icon" :class="{ 'is-spinning': updateBusy, 'is-result': !updateBusy }"
               aria-hidden="true"
-            >{{ updateStatusIcon }}</span>
+            ><AppIcon :name="updateStatusIcon" :size="16" /></span>
             <span class="update-state-copy">
               <strong>{{ updateStatusLabel }}</strong>
               <span>{{ updateMsg }}</span>
@@ -1021,18 +1022,18 @@ async function saveRoster() {
             :disabled="updateBusy" :aria-busy="updateChecking" @click="checkUpdate(false)"
           >
             <span v-if="updateChecking" class="btn-spinner" aria-hidden="true" />
-            <span v-else class="update-action-icon" aria-hidden="true">⌕</span>
+            <AppIcon v-else name="search" :size="15" />
             {{ updateChecking ? '正在检查…' : '检查更新' }}
           </button>
           <button v-if="updateInfo.available" class="btn btn-primary btn-sm" :disabled="updateBusy" :aria-busy="updateApplying" @click="doUpdate(false)">
             <span v-if="updateApplying" class="btn-spinner btn-spinner-light" aria-hidden="true" />
-            <span v-else class="update-action-icon" aria-hidden="true">↑</span>
+            <AppIcon v-else name="arrow-up" :size="15" />
             {{ updateApplying ? `更新中 ${updateProgress}%` : `更新到 v${updateInfo.latest}` }}
           </button>
           <button v-else class="btn btn-soft btn-sm" :disabled="updateBusy" :aria-busy="updateApplying" @click="doUpdate(true)">
             <span v-if="updateApplying" class="btn-spinner" aria-hidden="true" />
-            <span v-else class="update-action-icon" aria-hidden="true">↻</span>
-            {{ updateApplying ? `更新中 ${updateProgress}%` : '⚡ 强制重装' }}
+            <AppIcon v-else name="refresh" :size="15" />
+            {{ updateApplying ? `更新中 ${updateProgress}%` : '强制重装' }}
           </button>
         </div>
         <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showUpdateSettings = true">
@@ -1044,7 +1045,7 @@ async function saveRoster() {
 
           <div class="setting-card setting-row-layout sc-version">
         <div class="setting-title">
-          📋 版本更新
+          <AppIcon name="clipboard" :size="16" /> 版本更新
           <span class="tag setting-title-tag">v{{ state.version }}</span>
         </div>
         <p class="setting-desc">这次改了什么，以及之前每个版本都做了什么。</p>
@@ -1056,7 +1057,7 @@ async function saveRoster() {
       </div>
 
           <div class="setting-card setting-row-layout sc-about">
-        <div class="setting-title">🎨 关于与版权</div>
+        <div class="setting-title"><AppIcon name="info" :size="16" /> 关于与版权</div>
         <p class="setting-desc">插画由 AI 生成，文案自写，源码 MIT；未用第三方图库或模板。</p>
         <div class="setting-meta tiny muted">Go + Vue 3 · 单文件服务端 · 数据全在本地</div>
         <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showAboutModal = true">
@@ -1073,8 +1074,8 @@ async function saveRoster() {
         <div v-if="showAccessModal" ref="accessRoot" class="modal-backdrop" @click.self="showAccessModal = false">
           <div class="modal" role="dialog" aria-modal="true" aria-label="访问口令">
             <div class="modal-head">
-              <h2>🔒 访问口令</h2>
-              <button class="icon-btn" aria-label="关闭" @click="showAccessModal = false">✕</button>
+              <h2><AppIcon name="lock" :size="18" /> 访问口令</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showAccessModal = false"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">
               开启后，其它设备打开网页要先输入口令。口令存在服务端数据目录，不会写进备份 zip；本机记住后无需重复输入。
@@ -1104,8 +1105,8 @@ async function saveRoster() {
         <div v-if="showUpdateSettings" ref="updateSettingsRoot" class="modal-backdrop" @click.self="showUpdateSettings = false">
           <div class="modal" role="dialog" aria-modal="true" aria-label="更新设置">
             <div class="modal-head">
-              <h2>⬆️ 更新设置</h2>
-              <button class="icon-btn" aria-label="关闭" @click="showUpdateSettings = false">✕</button>
+              <h2><AppIcon name="arrow-up" :size="18" /> 更新设置</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showUpdateSettings = false"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">
               在线更新从 GitHub 拉取新版本，在新版启动失败时会自动回滚
@@ -1153,8 +1154,8 @@ async function saveRoster() {
         <div v-if="showVersionModal" ref="versionRoot" class="modal-backdrop" @click.self="showVersionModal = false">
           <div class="modal modal-wide version-modal" role="dialog" aria-modal="true" aria-label="版本更新">
             <div class="modal-head">
-              <h2>📋 版本更新</h2>
-              <button class="icon-btn" @click="showVersionModal = false" aria-label="关闭">✕</button>
+              <h2><AppIcon name="clipboard" :size="18" /> 版本更新</h2>
+              <button class="icon-btn" @click="showVersionModal = false" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
             </div>
 
             <div class="version-current">
@@ -1199,55 +1200,55 @@ async function saveRoster() {
         <div v-if="showAboutModal" ref="aboutRoot" class="modal-backdrop" @click.self="showAboutModal = false">
           <div class="modal" role="dialog" aria-modal="true" aria-label="关于与版权">
             <div class="modal-head">
-              <h2>🎨 关于与版权</h2>
-              <button class="icon-btn" aria-label="关闭" @click="showAboutModal = false">✕</button>
+              <h2><AppIcon name="info" :size="18" /> 关于与版权</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showAboutModal = false"><AppIcon name="xmark" :size="18" /></button>
             </div>
 
             <div class="about-list">
               <div class="about-item">
-                <span class="about-ico">📜</span>
+                <span class="about-ico"><AppIcon name="menu" :size="16" /></span>
                 <div>
                   <div class="about-label">开源许可</div>
                   <div class="about-text">本项目以 MIT 许可开源，可自由使用、修改、商用与再分发，保留版权与许可声明即可。第三方依赖仅 Vue 3、Vite（MIT）与 Go 标准库、golang.org/x/image（BSD-3-Clause）。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">🖼️</span>
+                <span class="about-ico"><AppIcon name="image" :size="16" /></span>
                 <div>
                   <div class="about-label">图片素材</div>
-                  <div class="about-text">菜系封面与菜品图均由 AI 生成，不含任何图库照片或菜谱网站图片；图标为 emoji 与自绘 SVG，字体走系统字体栈。</div>
+                  <div class="about-text">菜系封面与菜品图均由 AI 生成，不含任何图库照片或菜谱网站图片；界面图标为自绘 SVG（仅菜系与餐次标识保留 emoji），字体走系统字体栈。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">📝</span>
+                <span class="about-ico"><AppIcon name="pencil" :size="16" /></span>
                 <div>
                   <div class="about-label">菜名与文案</div>
                   <div class="about-text">菜名、菜系与地域属通用饮食常识；描述、标签、辣度、耗时与做法步骤均为自写，未摘录任何菜谱网站或图书。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">📐</span>
+                <span class="about-ico"><AppIcon name="layout" :size="16" /></span>
                 <div>
                   <div class="about-label">精确用量</div>
                   <div class="about-text">184 道菜的克数/毫升取自公共领域项目 HowToCook（Unlicense），其余按家常份量自写，已标注来源。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">🚫</span>
+                <span class="about-ico"><AppIcon name="forbid" :size="16" /></span>
                 <div>
                   <div class="about-label">未使用的素材</div>
                   <div class="about-text">未使用任何第三方图库照片、商业模板、UI 组件库、外部字体或图标包，也不含任何音频文件（音效为实时合成）。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">⚠️</span>
+                <span class="about-ico"><AppIcon name="alert" :size="16" /></span>
                 <div>
                   <div class="about-label">免责声明</div>
                   <div class="about-text">菜谱用量与步骤为家庭做法整理，未经专业营养或食品安全审核，请按自家口味与食材情况调整。所有数据仅保存在你自己的设备上，本项目不收集任何信息。</div>
                 </div>
               </div>
               <div class="about-item">
-                <span class="about-ico">📄</span>
+                <span class="about-ico"><AppIcon name="file" :size="16" /></span>
                 <div>
                   <div class="about-label">授权与完整说明</div>
                   <div class="about-text">源码以 MIT 授权；完整素材清单见仓库根目录 <code>NOTICE.md</code>。</div>
@@ -1272,8 +1273,8 @@ async function saveRoster() {
         <div v-if="showBackupModal" ref="backupRoot" class="modal-backdrop" @click.self="showBackupModal = false">
           <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="备份与恢复">
             <div class="modal-head">
-              <h2>💾 备份与恢复</h2>
-              <button class="icon-btn" aria-label="关闭" @click="showBackupModal = false">✕</button>
+              <h2><AppIcon name="save" :size="18" /> 备份与恢复</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showBackupModal = false"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">
               自动备份每天 03:30 把四份数据和图片打包到 <code>backups/</code>，保留最近 {{ backupKeep }} 份；恢复会覆盖当前数据，操作前会再确认。
@@ -1284,12 +1285,12 @@ async function saveRoster() {
             </label>
             <div class="setting-actions">
               <button class="btn btn-primary btn-sm" :disabled="backupBusy" @click="runBackup">
-                {{ backupBusy ? '备份中…' : '⏱ 立即备份' }}
+                <template v-if="backupBusy">备份中…</template><template v-else><AppIcon name="timer" :size="15" /> 立即备份</template>
               </button>
-              <button class="btn btn-soft btn-sm" @click="doExport">⬇️ 导出 zip</button>
-              <button class="btn btn-soft btn-sm" @click="doExportExcel">📊 导出 Excel</button>
+              <button class="btn btn-soft btn-sm" @click="doExport"><AppIcon name="arrow-down" :size="15" /> 导出 zip</button>
+              <button class="btn btn-soft btn-sm" @click="doExportExcel"><AppIcon name="chart" :size="15" /> 导出 Excel</button>
               <label class="btn btn-soft btn-sm" :class="{ 'btn-ghost': importBusy }">
-                {{ importBusy ? '恢复中…' : '⬆️ 从备份恢复' }}
+                <template v-if="importBusy">恢复中…</template><template v-else><AppIcon name="arrow-up" :size="15" /> 从备份恢复</template>
                 <input type="file" accept=".zip,application/zip" hidden @change="doImport" />
               </label>
             </div>
@@ -1311,8 +1312,8 @@ async function saveRoster() {
         <div v-if="showRosterModal" ref="rosterRoot" class="modal-backdrop" @click.self="showRosterModal = false">
           <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="每周掌勺排班">
             <div class="modal-head">
-              <h2>📅 每周掌勺排班</h2>
-              <button class="icon-btn" aria-label="关闭" @click="showRosterModal = false">✕</button>
+              <h2><AppIcon name="calendar" :size="18" /> 每周掌勺排班</h2>
+              <button class="icon-btn" aria-label="关闭" @click="showRosterModal = false"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">留空表示那天不安排。改完点「保存排班」才生效；今日页只提醒，不改写已定好的分工。</p>
             <label class="switch-row">
@@ -1321,7 +1322,7 @@ async function saveRoster() {
             </label>
             <div class="roster-grid">
               <div class="roster-row roster-head">
-                <span>星期</span><span>👨‍🍳 掌勺</span><span>🧽 洗碗</span><span></span>
+                <span>星期</span><span class="duty-head"><AppIcon name="chef" :size="14" /> 掌勺</span><span class="duty-head"><AppIcon name="wash" :size="14" /> 洗碗</span><span></span>
               </div>
               <div v-for="(label, idx) in WEEKDAYS" :key="idx" class="roster-row">
                 <span class="roster-day">{{ label }}</span>
@@ -1333,7 +1334,7 @@ async function saveRoster() {
                   <option value="">不安排</option>
                   <option v-for="m in memberOptions" :key="m.id" :value="m.id">{{ m.avatar }} {{ m.name }}</option>
                 </select>
-                <button class="btn btn-ghost btn-sm roster-clear" @click="clearRosterDay(String(idx))" :aria-label="`清空${label}`">✕</button>
+                <button class="btn btn-ghost btn-sm roster-clear" @click="clearRosterDay(String(idx))" :aria-label="`清空${label}`"><AppIcon name="xmark" :size="18" /></button>
               </div>
             </div>
             <div class="modal-foot">
@@ -1348,8 +1349,8 @@ async function saveRoster() {
         <div v-if="showMealsModal" ref="mealsRoot" class="modal-backdrop" @click.self="showMealsModal = false">
           <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="用餐时段">
             <div class="modal-head">
-              <h2>🕐 用餐时段</h2>
-              <button class="icon-btn" @click="showMealsModal = false" aria-label="关闭">✕</button>
+              <h2><AppIcon name="clock" :size="18" /> 用餐时段</h2>
+              <button class="icon-btn" @click="showMealsModal = false" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
             </div>
             <p class="setting-desc">
               名字、图标和收起时间都能改（24 小时制，时间需逐餐递增）。删掉某一餐后，之前点的菜会归到「其他」，不会丢。
@@ -1379,7 +1380,7 @@ async function saveRoster() {
                   <button
                     class="icon-btn icon-btn-danger" :disabled="mealDraft.length <= 1"
                     :aria-label="`删除第 ${i + 1} 餐`" title="删除这一餐" @click="removeMeal(i)"
-                  >✕</button>
+                  ><AppIcon name="xmark" :size="18" /></button>
                 </div>
                 <div class="meal-edit-sub">
                   <span class="meal-edit-to">收起时间</span>
@@ -1405,15 +1406,15 @@ async function saveRoster() {
         <div v-if="showCuisineModal" ref="cuisineRoot" class="modal-backdrop" @click.self="showCuisineModal = false">
           <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="菜系显示">
           <div class="modal-head">
-            <h2>🍽️ 菜系显示</h2>
-            <button class="icon-btn" @click="showCuisineModal = false" aria-label="关闭">✕</button>
+            <h2><AppIcon name="utensils" :size="18" /> 菜系显示</h2>
+            <button class="icon-btn" @click="showCuisineModal = false" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
           </div>
           <p class="setting-desc">勾选的菜系会在菜谱里显示，取消勾选则隐藏（随时可恢复）。用 ↑↓ 调整它们在菜谱顶部的排列顺序。</p>
           <div class="cuisine-toggle-list modal-cuisine-list">
             <div v-for="(c, i) in allCuisines" :key="c.key" class="cuisine-toggle" :class="{ 'is-hidden': isHidden(c.key) }">
               <label class="cuisine-toggle-pick">
                 <input type="checkbox" :checked="!isHidden(c.key)" @change="toggleCuisine(c.key)" />
-                <span class="cuisine-toggle-name">{{ c.icon }} {{ c.name }}</span>
+                <span class="cuisine-toggle-name">{{ c.name }}</span>
               </label>
               <span class="cuisine-order-actions">
                 <button type="button" class="order-btn" :disabled="i === 0"

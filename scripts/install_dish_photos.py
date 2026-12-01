@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -18,7 +19,7 @@ PUBLIC = ROOT / "web" / "public" / "dish-photo"
 MAP_FILE = ROOT / "web" / "src" / "dish-photo-map.json"
 REPORT_FILE = ROOT / "scripts" / "_cq" / "_img" / "dish-photo-install.json"
 FULL_SIZE = (1200, 900)
-THUMB_SIZE = (480, 360)
+THUMB_SIZE = (560, 420)
 PAPER = (251, 246, 238)
 
 INITIAL = {
@@ -80,6 +81,9 @@ def save_variant(source: Path, target: Path, size: tuple[int, int], quality: int
 
 
 def main() -> None:
+    # --thumb-only：只重生成缩略图，不动已经压好的 1200×900 原图。
+    # 卡片在手机上约 173px 宽、3 倍屏需要 519px，原来的 480 略欠，提到 560（3.2 倍）才够锐利。
+    thumb_only = "--thumb-only" in sys.argv
     photos: dict[str, Path] = {}
     for dish, slug, _ in REPAIRS:
         photos[dish] = selected_png(REPAIR_OUT / slug, slug)
@@ -95,7 +99,11 @@ def main() -> None:
         )
         if not slug:
             raise RuntimeError(f"missing slug for {dish}")
-        full = save_variant(source, PUBLIC / f"{slug}.webp", FULL_SIZE, 88)
+        full = (
+            {"file": str((PUBLIC / f"{slug}.webp").relative_to(ROOT)), "skipped": True}
+            if thumb_only
+            else save_variant(source, PUBLIC / f"{slug}.webp", FULL_SIZE, 88)
+        )
         thumb = save_variant(source, PUBLIC / "thumb" / f"{slug}.webp", THUMB_SIZE, 82)
         mapping[dish] = slug
         report.append(
@@ -107,6 +115,10 @@ def main() -> None:
                 "thumb": thumb,
             }
         )
+
+    if thumb_only:
+        print(f"thumbs={len(report)} size={THUMB_SIZE[0]}x{THUMB_SIZE[1]}")
+        return
 
     MAP_FILE.write_text(
         json.dumps(mapping, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

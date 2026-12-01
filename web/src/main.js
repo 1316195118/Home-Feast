@@ -23,7 +23,21 @@ try {
   if (standalone) document.body.classList.add('is-standalone')
 } catch { /* 老浏览器忽略 */ }
 
-createApp(App).mount('#app')
+const app = createApp(App)
+// 运行时渲染错误的最后一道防线：某个组件渲染/生命周期抛错时 Vue 会卸载那棵子树，
+// 严重时整页只剩空 #app。这里记录可诊断的信息，并交给 boot-guard 的崩溃层：
+// 只有当 #app 真的空了才接管（局部错误不打扰用户），给一个「重新加载」出口。
+app.config.errorHandler = (err, _instance, info) => {
+  window.__fmLastError = { info, message: String((err && err.message) || err) }
+  console.error('[fm] Vue error:', info, err)
+  setTimeout(() => {
+    if (typeof window.__fmCrash === 'function') window.__fmCrash('页面显示出了点问题，重新加载一下试试')
+  }, 0)
+}
+app.mount('#app')
+// 首屏骨架兜底（public/boot-guard.js）靠这个标记判断「已经挂上了」：
+// 挂上之后不再显示「加载慢 / 重新加载」，避免误报。
+window.__fmMounted = true
 
 // PWA：正式构建注册离线缓存；注册失败（非 HTTPS 局域网等）静默降级，不影响正常使用。
 // 开发模式主动注销旧 SW，否则它会缓存未带 hash 的源码模块，导致 HMR 混用两套 Vue。

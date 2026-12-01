@@ -10,6 +10,9 @@ const props = defineProps({
   size: { type: String, default: '' },
   alt: { type: String, default: '' },
   priority: { type: Boolean, default: false },
+  // 传入 sizes 才输出 srcset：只有真正的大图（菜品卡）需要按屏幕密度挑分辨率，
+  // 46px 的小缩略图走 srcset 反而多一档无用的原图下载。
+  sizes: { type: String, default: '' },
 })
 
 // 先试当前清晰度；缩略图缺失时退回原图；原图损坏再退回菜系封面，
@@ -51,6 +54,16 @@ watch(candidateKey, (next, prev) => {
 })
 const source = computed(() => candidates.value[Math.min(attempt.value, candidates.value.length - 1)] || '')
 
+// 1x/2x 用 640 缩略图，3x 屏（iPhone 的 3 倍屏、桌面 4K）自动换 1200 原图，
+// 原来只有一档 480 缩略图，在手机上被放大后发虚。
+const srcset = computed(() => {
+  if (!props.sizes) return ''
+  const thumb = candidates.value[0] || ''
+  const full = candidates.value[1] || ''
+  if (!full || full === thumb || !thumb.includes('/thumb/')) return ''
+  return `${thumb} 640w, ${full} 1200w`
+})
+
 function fallback() {
   loaded.value = false
   // 局域网偶发丢包或设备刚从休眠恢复时，先对同一地址静默重试一次；
@@ -80,6 +93,8 @@ onUnmounted(() => clearTimeout(retryTimer))
   <img
     :key="renderKey"
     :src="source"
+    :srcset="srcset || undefined"
+    :sizes="srcset ? sizes : undefined"
     :alt="alt"
     :class="{ 'is-loaded': loaded }"
     :data-fallback-level="attempt"

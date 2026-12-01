@@ -5,6 +5,7 @@ import { useModalBehavior } from '../modal'
 import { api } from '../api'
 import { shake } from '../feedback'
 import TasteReport from './TasteReport.vue'
+import AppIcon from './AppIcon.vue'
 
 const { state, actions, confirmDialog, pending } = inject('app')
 const pastPlans = computed(() => (state.plans || []).filter((p) => !p.date || p.date <= state.today))
@@ -182,7 +183,7 @@ async function savePin() {
   <section>
     <div class="section-head page-hero">
       <div>
-        <h1 class="section-title">👨‍👩‍👧 家里的人</h1>
+        <h1 class="section-title"><AppIcon name="family" :size="22" /> 家里的人</h1>
         <div class="section-sub">不用注册 · 不填手机号</div>
       </div>
       <button class="btn btn-primary" @click="openAdd">＋ 添加成员</button>
@@ -198,16 +199,16 @@ async function savePin() {
           </div>
         </div>
         <div class="member-tags">
-          <div v-if="(m.allergies || []).length" class="member-allergy tiny">🚫 过敏 {{ m.allergies.join('、') }}</div>
-          <div v-if="(m.avoid || []).length" class="member-avoid tiny">⚠️ 不吃 {{ m.avoid.join('、') }}</div>
-          <div v-if="m.hasPin" class="member-avoid tiny">🔒 切换身份需要密码</div>
+          <div v-if="(m.allergies || []).length" class="member-allergy tiny"><AppIcon name="forbid" :size="12" /> 过敏 {{ m.allergies.join('、') }}</div>
+          <div v-if="(m.avoid || []).length" class="member-avoid tiny"><AppIcon name="alert" :size="12" /> 不吃 {{ m.avoid.join('、') }}</div>
+          <div v-if="m.hasPin" class="member-avoid tiny"><AppIcon name="lock" :size="12" /> 切换身份需要密码</div>
         </div>
         <div class="member-stat"><span>掌勺 / 洗碗</span><span>{{ chefCount[m.id] || 0 }} / {{ washCount[m.id] || 0 }} 次</span></div>
         <div class="stat-bar">
           <div class="stat-bar-fill" :style="{ width: `${((chefCount[m.id] || 0) / maxChef) * 100}%`, background: m.color }"></div>
         </div>
         <div class="member-actions">
-          <button v-if="m.id === state.currentUserId" class="btn btn-sm btn-soft" @click="openPin(m)">{{ m.hasPin ? '🔑 改密码' : '🔑 设密码' }}</button>
+          <button v-if="m.id === state.currentUserId" class="btn btn-sm btn-soft" @click="openPin(m)"><AppIcon name="key" :size="15" /> {{ m.hasPin ? '改密码' : '设密码' }}</button>
           <button class="btn btn-sm btn-ghost" @click="openEdit(m)">编辑</button>
           <button class="btn btn-sm btn-danger" @click="remove(m.id)">移除</button>
         </div>
@@ -218,7 +219,7 @@ async function savePin() {
 
     <div class="section-head">
       <div>
-        <h2 class="section-title">🗓️ 最近谁做</h2>
+        <h2 class="section-title"><AppIcon name="history" :size="18" /> 最近谁做</h2>
         <div class="section-sub">只用于家庭内部玩笑，别当真</div>
       </div>
     </div>
@@ -241,7 +242,7 @@ async function savePin() {
     </div>
 
     <div v-if="monthTop.length" class="panel">
-      <div class="top-head">🏆 本月点菜 TOP{{ monthTop.length }} <span class="tiny muted">按本月的点菜记录统计</span></div>
+      <div class="top-head"><AppIcon name="trophy" :size="16" /> 本月点菜 TOP{{ monthTop.length }} <span class="tiny muted">按本月的点菜记录统计</span></div>
       <ol class="top-list">
         <li v-for="(t, i) in monthTop" :key="t[0]">
           <span class="top-rank" :class="{ 'top-1': i === 0, 'top-2': i === 1, 'top-3': i === 2 }">{{ i + 1 }}</span>
@@ -258,10 +259,10 @@ async function savePin() {
           <span class="muted">{{ friendlyDate(p.date) }}</span>
           <span class="row wrap">
             <span v-if="dayDutyIds(p, 'chefIds').length">
-              👨‍🍳 {{ dutyNames(dayDutyIds(p, 'chefIds'), state.members) }}
+              <AppIcon name="chef" :size="14" /> {{ dutyNames(dayDutyIds(p, 'chefIds'), state.members) }}
             </span>
             <span v-if="dayDutyIds(p, 'dishwasherIds').length">
-              🧽 {{ dutyNames(dayDutyIds(p, 'dishwasherIds'), state.members) }}
+              <AppIcon name="wash" :size="14" /> {{ dutyNames(dayDutyIds(p, 'dishwasherIds'), state.members) }}
             </span>
             <span v-if="!dayDutyIds(p, 'chefIds').length && !dayDutyIds(p, 'dishwasherIds').length" class="muted">还没定</span>
           </span>
@@ -275,7 +276,7 @@ async function savePin() {
       <div class="modal" role="dialog" aria-modal="true" :aria-label="editingId ? '编辑成员' : '添加一位家人'">
         <div class="modal-head">
           <h2>{{ editingId ? '编辑成员' : '添加一位家人' }}</h2>
-          <button class="icon-btn" aria-label="关闭" @click="editorOpen = false">✕</button>
+          <button class="icon-btn" aria-label="关闭" @click="editorOpen = false"><AppIcon name="xmark" :size="18" /></button>
         </div>
         <div class="field">
           <label for="member-name">怎么称呼</label>
@@ -320,7 +321,7 @@ async function savePin() {
             >{{ a }}</button>
           </div>
           <div v-if="form.allergies.length" class="avoid-selected">
-            <span v-for="a in form.allergies" :key="`allergy-tag-${a}`" class="tag tag-allergy" @click="toggleAllergy(a)">{{ a }} ✕</span>
+            <span v-for="a in form.allergies" :key="`allergy-tag-${a}`" class="tag tag-allergy" @click="toggleAllergy(a)">{{ a }}<AppIcon name="xmark" :size="11" /></span>
           </div>
           <div class="avoid-custom">
             <input
@@ -339,7 +340,7 @@ async function savePin() {
             >{{ a }}</button>
           </div>
           <div v-if="form.avoid.length" class="avoid-selected">
-            <span v-for="a in form.avoid" :key="a" class="tag tag-avoid" @click="toggleAvoid(a)">{{ a }} ✕</span>
+            <span v-for="a in form.avoid" :key="a" class="tag tag-avoid" @click="toggleAvoid(a)">{{ a }}<AppIcon name="xmark" :size="11" /></span>
           </div>
           <div class="avoid-custom">
             <input
@@ -364,8 +365,8 @@ async function savePin() {
       <div v-if="pinEditor" class="modal-backdrop pin-backdrop" @click.self="pinEditor = null">
         <div ref="pinRoot" class="modal pin-modal" role="dialog" aria-modal="true" aria-label="设置成员密码">
           <div class="modal-head">
-            <h2>🔑 {{ pinEditor.avatar }} {{ pinEditor.name }} 的密码</h2>
-            <button class="icon-btn" aria-label="取消" @click="pinEditor = null">✕</button>
+            <h2><AppIcon name="key" :size="18" /> {{ pinEditor.avatar }} {{ pinEditor.name }} 的密码</h2>
+            <button class="icon-btn" aria-label="取消" @click="pinEditor = null"><AppIcon name="xmark" :size="18" /></button>
           </div>
           <p class="setting-desc">
             设好后，别人切到这个身份点菜会先要密码。密码只存哈希，不进备份，也不会出现在页面数据里。

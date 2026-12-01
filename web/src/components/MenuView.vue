@@ -1,6 +1,7 @@
 <script setup>
 import { inject, ref, computed, watch, onMounted, onUnmounted, onActivated, onDeactivated, nextTick } from 'vue'
 import DishCard from './DishCard.vue'
+import AppIcon from './AppIcon.vue'
 import DishEditor from './DishEditor.vue'
 import PantryFridge from './PantryFridge.vue'
 import OrderPanel from './OrderPanel.vue'
@@ -9,7 +10,7 @@ import DishDetail from './DishDetail.vue'
 import { normalizeMeals, isCuisineHidden, pantryGroups, pantryVisual, pantryMatches, normalizeIngredient, hasDishImage, dishImage, friendlyDate, pantryExpiry, storageGet } from '../utils'
 import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
-import { cacheThumb, thumbCacheEpoch } from '../thumb-cache'
+import { cacheThumb, thumbCacheEpoch, THUMB_CACHE } from '../thumb-cache'
 
 const { state, actions, pending } = inject('app')
 const orderContext = computed(() => {
@@ -179,7 +180,7 @@ async function cacheThumbBundle(urls, run, signal) {
     let data = null
     let cache = null
     try {
-      cache = 'caches' in window ? await caches.open('fm-shell-v6') : null
+      cache = 'caches' in window ? await caches.open(THUMB_CACHE) : null
       const hit = await cache?.match(cacheKey)
       if (hit) data = await hit.arrayBuffer()
     } catch {
@@ -814,31 +815,31 @@ async function savePantry() {
   <section>
     <div class="section-head menu-head page-hero">
       <div>
-        <h1 class="section-title">📖 家里的菜谱</h1>
+        <h1 class="section-title"><AppIcon name="menu" :size="22" /> 家里的菜谱</h1>
         <div class="section-sub">{{ state.dishes.length }} 道菜 · {{ state.cuisines.length }} 个菜系</div>
-        <div class="menu-order-context"><span aria-hidden="true">🍚</span> 正在为 <b>{{ orderContext }}</b> 点菜</div>
+        <div class="menu-order-context"><AppIcon name="today" :size="14" /> 正在为 <b>{{ orderContext }}</b> 点菜</div>
       </div>
       <div class="menu-head-actions">
         <button class="btn btn-soft btn-sm" @click="openPantry">
-          🧊 冰箱食材 <span class="tiny">{{ (state.settings.pantry || []).length }}</span>
+          <AppIcon name="fridge" :size="15" />冰箱食材 <span class="tiny">{{ (state.settings.pantry || []).length }}</span>
         </button>
         <button class="btn btn-soft btn-sm" :class="{ 'btn-primary': multiMode }" :aria-pressed="multiMode" @click="toggleMulti">
-          {{ multiMode ? '退出多选' : '☑ 多选' }}
+          <AppIcon name="check-square" :size="15" />{{ multiMode ? '退出多选' : '多选' }}
         </button>
-        <button class="btn btn-primary" @click="openAdd">＋ 添加菜品</button>
+        <button class="btn btn-primary" @click="openAdd"><AppIcon name="plus" :size="15" />添加菜品</button>
       </div>
     </div>
 
     <div class="cuisine-strip">
       <button class="chip cuisine-chip" :class="{ active: activeCuisine === 'all' }" @click="activeCuisine = 'all'">
-        🍽️ 全部 <span class="tiny">{{ visibleDishCount }}</span>
+        全部 <span class="tiny">{{ visibleDishCount }}</span>
       </button>
       <button
         class="chip cuisine-chip" :class="{ active: activeCuisine === 'snack', 'is-empty': !snackCount }"
         title="干炸响铃、虾饺、小笼包这类解馋小食"
         @click="activeCuisine = 'snack'"
       >
-        🥟 小吃 <span class="tiny">{{ snackCount }}</span>
+        小吃 <span class="tiny">{{ snackCount }}</span>
       </button>
       <button
         v-for="c in visibleCuisines" :key="c.key"
@@ -846,7 +847,7 @@ async function savePantry() {
         @click="activeCuisine = c.key"
         :title="c.desc"
       >
-        {{ c.icon }} {{ c.name }} <span class="tiny">{{ counts[c.key] || 0 }}</span>
+        {{ c.name }} <span class="tiny">{{ counts[c.key] || 0 }}</span>
       </button>
     </div>
 
@@ -854,11 +855,11 @@ async function savePantry() {
       <div class="menu-search-row">
         <div class="search-box">
           <input v-model="keyword" class="input" placeholder="搜菜名、口味、配料…" aria-label="搜索菜品" />
-          <button v-if="keyword" class="search-clear" type="button" aria-label="清空搜索" @click="keyword = ''">✕</button>
+          <button v-if="keyword" class="search-clear" type="button" aria-label="清空搜索" @click="keyword = ''"><AppIcon name="xmark" :size="18" /></button>
         </div>
         <!-- 筛选结果常驻，避免状态变化时把下方网格整体推走。 -->
         <span class="tiny muted menu-filter-status" role="status" aria-live="polite">
-          <template v-if="priorityPantry && !(state.settings.pantry || []).length">先点「🧊 冰箱食材」选几样</template>
+          <template v-if="priorityPantry && !(state.settings.pantry || []).length">先点「冰箱食材」选几样</template>
           <template v-else>
             {{ hasFilter ? '找到' : '共' }}
             <span class="value-pop" :key="filtered.length">{{ filtered.length }}</span> 道
@@ -870,22 +871,22 @@ async function savePantry() {
         <div class="quick-filters">
           <button
             v-for="f in [
-              { key: 'quick', label: '⏱ 30分钟内' },
-              { key: 'mild', label: '🌶️ 不辣' },
-              { key: 'image', label: '🖼️ 有图' },
+              { key: 'quick', label: '30分钟内', icon: 'timer' },
+              { key: 'mild', label: '不辣', icon: 'flame-off' },
+              { key: 'image', label: '有图', icon: 'image' },
             ]" :key="f.key" class="chip quick-chip" :class="{ active: quickFilter === f.key }"
             :aria-pressed="quickFilter === f.key" @click="toggleQuick(f.key)"
-          >{{ f.label }}</button>
+          ><AppIcon :name="f.icon" :size="13" /> {{ f.label }}</button>
         </div>
         <button class="chip" :class="{ active: onlyFavorite }" :aria-pressed="onlyFavorite" @click="onlyFavorite = !onlyFavorite">
-          ⭐ 只看收藏
+          <AppIcon name="star" :size="13" /> 只看收藏
         </button>
         <button
           class="chip" :class="{ active: priorityPantry }" :aria-pressed="priorityPantry"
           title="按冰箱已选的食材把能做的菜排到前面；盐、油、葱蒜等佐料不参与"
           @click="togglePriority"
-        >🥬 优先推荐</button>
-        <button class="chip" type="button" title="在当前筛选结果里随机挑一道" @click="randomDish">🎲 随便来一道</button>
+        ><AppIcon name="leaf" :size="13" /> 优先推荐</button>
+        <button class="chip" type="button" title="在当前筛选结果里随机挑一道" @click="randomDish"><AppIcon name="dice" :size="13" /> 随便来一道</button>
       </div>
     </div>
 
@@ -930,7 +931,7 @@ async function savePantry() {
       :aria-label="`查看已下单的 ${todayOrders.length} 道菜`"
       @click="openOrderPanel"
     >
-      🧾 已下单
+      <AppIcon name="clipboard" :size="15" /> 已下单
       <span :key="`fab-${todayOrders.length}`" class="order-fab-count">{{ todayOrders.length }}</span>
     </button>
     </Teleport>
@@ -961,8 +962,8 @@ async function savePantry() {
       <div v-if="pantryOpen" class="modal-backdrop" @click.self="pantryOpen = false">
         <div ref="pantryRoot" class="modal modal-wide pantry-modal" role="dialog" aria-modal="true" aria-label="冰箱食材">
           <div class="modal-head">
-            <h2>🧊 冰箱里有什么</h2>
-            <button class="icon-btn" aria-label="关闭" @click="pantryOpen = false">✕</button>
+            <h2><AppIcon name="fridge" :size="18" /> 冰箱里有什么</h2>
+            <button class="icon-btn" aria-label="关闭" @click="pantryOpen = false"><AppIcon name="xmark" :size="18" /></button>
           </div>
           <PantryFridge
             :items="[...pantryDraft]" :visual-of="pantryVisual" :hit-count="pantryHitCount"
@@ -982,19 +983,19 @@ async function savePantry() {
           <div class="pantry-jumps">
             <span class="tiny muted">试试：</span>
             <button v-for="q in ['番茄', '排骨', '鸡蛋', '青菜', '牛奶']" :key="q" type="button" class="chip" @click="pantryQuery = q">{{ q }}</button>
-            <button v-if="pantryQuery" class="chip" type="button" @click="pantryQuery = ''">✕ 清除</button>
+            <button v-if="pantryQuery" class="chip" type="button" @click="pantryQuery = ''"><AppIcon name="xmark" :size="11" /> 清除</button>
           </div>
           <div class="pantry-feedback" aria-live="polite">
             <Transition name="duty-pop">
               <span :key="pantryDraft.size + '-' + pantryHitCount">
-                🥬 已选 <b>{{ pantryDraft.size }}</b> 样食材，菜谱里有 <b>{{ pantryHitCount }}</b> 道菜用得上
+                <AppIcon name="leaf" :size="14" /> 已选 <b>{{ pantryDraft.size }}</b> 样食材，菜谱里有 <b>{{ pantryHitCount }}</b> 道菜用得上
               </span>
             </Transition>
           </div>
           <div v-if="!pantrySearching && !selectedPantryCards.length" class="pantry-no-result tiny muted">冰箱里还没食材。搜一个，或在下面自定义添加。</div>
           <div v-if="pantrySearching && !shownPantryGroups.length && !pantryCustomCards.length" class="pantry-no-result tiny muted">没找到「{{ pantryQuery }}」，可在下面「添加自定义食材」里加一个。</div>
           <div v-if="!pantrySearching && selectedPantryCards.length" class="pantry-section">
-            <div class="pantry-group-head">🧊 冰箱里已选（{{ selectedPantryCards.length }}）</div>
+            <div class="pantry-group-head"><AppIcon name="fridge" :size="14" /> 冰箱里已选（{{ selectedPantryCards.length }}）</div>
             <div class="pantry-grid">
               <button
                 v-for="p in selectedPantryCards" :key="p.name" type="button"
@@ -1028,7 +1029,7 @@ async function savePantry() {
             </div>
           </div>
           <details v-if="selectedPantryCards.length" class="pantry-stock-editor">
-            <summary>⚖️ 库存数量与保质期 <span class="tiny muted">可选，用于整周采购自动扣减和临期提醒</span></summary>
+            <summary><AppIcon name="check-square" :size="14" /> 库存数量与保质期 <span class="tiny muted">可选，用于整周采购自动扣减和临期提醒</span></summary>
             <div class="pantry-stock-list">
               <div v-for="p in selectedPantryCards" :key="`stock-${p.name}`" class="pantry-stock-row">
                 <span class="pantry-stock-name">{{ p.name }}</span>
@@ -1067,7 +1068,7 @@ async function savePantry() {
             </div>
           </div>
           <div v-if="pantryCustomCards.length" class="pantry-section">
-            <div class="pantry-group-head">✏️ 自定义食材</div>
+            <div class="pantry-group-head"><AppIcon name="pencil" :size="14" /> 自定义食材</div>
             <div class="pantry-grid">
               <button
                 v-for="p in pantryCustomCards" :key="p.name" type="button"
@@ -1095,12 +1096,12 @@ async function savePantry() {
               :disabled="!speechSupported"
               :title="speechSupported ? '说出冰箱里的食材，一句多个' : '当前浏览器不支持语音'"
               @click="startVoice"
-            >{{ listening ? '🎙️' : '🎤' }}</button>
+            ><span class="mic-ico"><AppIcon name="mic" :size="16" /></span></button>
             <span v-if="listening" class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <button class="btn btn-soft btn-sm" @click="addBatchPantry(pantryCustom); pantryCustom = ''">添加</button>
           </div>
           <div class="modal-foot">
-            <span class="tiny muted">✓ 勾选后自动保存，首页推荐即时更新</span>
+            <span class="tiny muted"><AppIcon name="check" :size="12" /> 勾选后自动保存，首页推荐即时更新</span>
             <button class="btn btn-primary" @click="pantryOpen = false">完成</button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { computed, inject, ref } from 'vue'
 import { getRecipe } from '../recipes'
 import { dishServings, scaleIngredients } from '../utils'
 import { useModalBehavior } from '../modal'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   orders: { type: Array, default: () => [] },
@@ -93,8 +94,8 @@ const longCount = computed(() => allTasks.value.filter((task) => task.kind === '
   <div ref="root" class="modal-backdrop" @click.self="emit('close')">
     <div class="modal modal-wide meal-timeline-modal" role="dialog" aria-modal="true" aria-label="做饭时间线">
       <div class="modal-head">
-        <h2>⏱️ 做饭时间线</h2>
-        <button class="icon-btn" type="button" aria-label="关闭" @click="emit('close')">✕</button>
+        <h2><AppIcon name="timer" :size="18" /> 做饭时间线</h2>
+        <button class="icon-btn" type="button" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
       </div>
       <p class="setting-desc">
         把 {{ mealLabel }} 的菜排成一条时间线：先腌、先炖的先开始，最后统一上桌。时间是按菜谱耗时推算的，可随时调整。
@@ -133,7 +134,7 @@ const longCount = computed(() => allTasks.value.filter((task) => task.kind === '
             </li>
           </ol>
           <details>
-            <summary>🧺 按 {{ people }} 人换算的配料</summary>
+            <summary><AppIcon name="basket" :size="14" /> 按 {{ people }} 人换算的配料</summary>
             <p>{{ item.ingredients.join(' · ') }}</p>
           </details>
         </section>

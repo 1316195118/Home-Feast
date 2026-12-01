@@ -5,6 +5,7 @@ import { dishImage, dishServings } from '../utils'
 import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
 import { shake } from '../feedback'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({ dish: { type: Object, default: null } })
 const emit = defineEmits(['close'])
@@ -172,7 +173,7 @@ async function remove() {
     <div class="modal modal-wide" role="dialog" aria-modal="true" :aria-label="dish ? '编辑菜品' : '添加一道自家的菜'">
       <div class="modal-head">
         <h2>{{ dish ? '编辑菜品' : '添加一道自家的菜' }}</h2>
-        <button class="icon-btn" aria-label="关闭" @click="emit('close')">✕</button>
+        <button class="icon-btn" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
       </div>
 
       <div class="form-grid">
@@ -183,7 +184,7 @@ async function remove() {
           <div class="row mt-8">
             <label class="btn btn-sm" :class="{ 'btn-soft': !uploading, 'is-busy': uploading }">
               <span v-if="uploading" class="btn-spinner" aria-hidden="true" />
-              {{ uploading ? '上传中…' : '📷 上传自己的照片' }}
+              <template v-if="uploading">上传中…</template><template v-else><AppIcon name="camera" :size="15" /> 上传自己的照片</template>
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden :disabled="uploading" @change="onFile" />
             </label>
             <button class="btn btn-sm btn-ghost" v-if="form.image" @click="form.image = ''">改用菜系插画</button>
@@ -238,7 +239,7 @@ async function remove() {
         </div>
 
         <div class="field span-2">
-          <label for="dish-ingredients">🧺 配料（每行一项，必须写清用量）</label>
+          <label for="dish-ingredients"><AppIcon name="basket" :size="14" /> 配料（每行一项，必须写清用量）</label>
           <textarea
             id="dish-ingredients" v-model="form.ingredients" class="textarea" rows="5"
             :class="{ 'is-invalid': !!ingredientsError }" :aria-invalid="!!ingredientsError"
@@ -249,7 +250,7 @@ async function remove() {
           <p v-if="ingredientsError" id="dish-ingredients-error" class="field-error" role="alert">{{ ingredientsError }}</p>
         </div>
         <div class="field span-2">
-          <label for="dish-steps">👩‍🍳 做法步骤（每行一步）</label>
+          <label for="dish-steps"><AppIcon name="chef" :size="14" /> 做法步骤（每行一步）</label>
           <textarea
             id="dish-steps" v-model="form.steps" class="textarea" rows="6"
             placeholder="豆腐切块，淡盐水泡 5 分钟去豆腥&#10;热油炒香肉末和豆瓣酱，加水烧开&#10;推入豆腐小火煮 5 分钟，淋薄芡收汁"

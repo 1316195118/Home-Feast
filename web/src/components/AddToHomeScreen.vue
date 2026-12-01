@@ -5,6 +5,7 @@
 // 用箭头指向底部分享按钮，两步教用户完成。微信等内置浏览器加不了主屏，直接跳过。
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { storageGet, storageSet } from '../utils'
+import AppIcon from './AppIcon.vue'
 
 // 只有在首屏就绪、且用户已完成选人/未锁定时才开始计时。
 // 否则 iOS 首次打开会先弹选人，再被 A2HS 盖住，连续两个模态框打断核心任务。
@@ -58,8 +59,8 @@ onUnmounted(() => clearTimeout(timer))
   <Transition name="a2hs">
     <div v-if="visible" class="a2hs-mask" role="dialog" aria-modal="true" aria-label="添加到主屏幕" @click="dismiss">
       <div class="a2hs-sheet" @click.stop>
-        <button class="a2hs-close" type="button" aria-label="关闭" @click="dismiss">✕</button>
-        <div class="a2hs-icon">📱</div>
+        <button class="a2hs-close" type="button" aria-label="关闭" @click="dismiss"><AppIcon name="xmark" :size="18" /></button>
+        <div class="a2hs-icon"><AppIcon name="smartphone" :size="30" /></div>
         <h3>加到手机桌面，用着更顺手</h3>
         <p class="a2hs-lead">两步就好，以后点桌面图标直接全屏打开。</p>
         <ol class="a2hs-steps">

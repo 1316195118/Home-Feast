@@ -186,10 +186,6 @@ function navigatePublic(route, { replace = false } = {}) {
   window.scrollTo(0, 0)
 }
 
-function emitShare() {
-  window.dispatchEvent(new CustomEvent('fm:share'))
-}
-
 function goTab(tab) {
   const next = tabKeys.has(tab) ? tab : 'today'
   if (publicRoute.value) {
@@ -1142,7 +1138,7 @@ onUnmounted(() => {
     <!-- PWA 新版本就绪：点一下才刷新到新版本，不再需要手动强刷 -->
     <Transition name="update">
       <div v-if="updateReady" class="update-banner" role="status">
-        <span class="update-dot" aria-hidden="true">🎉</span>
+        <span class="update-dot" aria-hidden="true"><AppIcon name="bell" :size="16" /></span>
         <span class="update-text">有新版本啦，点此更新到最新功能</span>
         <button class="update-btn" type="button" @click="applyUpdate">更新</button>
         <button class="update-close" type="button" aria-label="暂不更新" @click="updateReady = false">稍后</button>
@@ -1159,12 +1155,6 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="top-actions">
-          <!-- 今日菜单分享：从内容区移到顶栏右上角，随时可点 -->
-          <button
-            v-if="state.ready && !isPublicPage && state.tab === 'today'"
-            class="top-icon-btn" type="button" aria-label="分享今日菜单" title="分享今日菜单"
-            @click="emitShare"
-          ><AppIcon name="share" :size="21" /></button>
           <div class="user-switch" v-if="state.ready">
             <span class="user-switch-label">我是</span>
             <select
@@ -1193,8 +1183,8 @@ onUnmounted(() => {
     <!-- 网络 / 实时同步异常时才出现：平时不占版面，出问题必须让用户看见 -->
     <Transition name="fade">
       <div v-if="!isPublicPage && (offline || state.realtime === 'reconnecting')" class="net-banner" role="status">
-        <template v-if="offline">📵 已离线，改动不会同步到其他设备</template>
-        <template v-else>🔄 与服务器断开，正在重连…</template>
+        <template v-if="offline"><AppIcon name="forbid" :size="14" /> 已离线，改动不会同步到其他设备</template>
+        <template v-else><AppIcon name="refresh" :size="14" /> 与服务器断开，正在重连…</template>
       </div>
     </Transition>
 
@@ -1217,7 +1207,7 @@ onUnmounted(() => {
 
     <div v-if="!state.ready && !state.locked && !isPublicPage" class="loading">
       <div v-if="state.bootError">
-        <p>😵 {{ state.bootError }}</p>
+        <p><AppIcon name="alert" :size="20" /> {{ state.bootError }}</p>
         <button class="btn btn-primary mt-12" @click="boot">再试一次</button>
       </div>
       <div v-else class="boot-skeleton" role="status" aria-label="正在摆碗筷">
@@ -1255,7 +1245,7 @@ onUnmounted(() => {
     <Transition name="modal">
       <div v-if="state.locked" ref="lockRoot" class="modal-backdrop access-lock-backdrop">
         <div class="modal">
-          <div class="modal-head"><h2>🔒 需要访问口令</h2></div>
+          <div class="modal-head"><h2><AppIcon name="lock" :size="18" /> 需要访问口令</h2></div>
           <p class="muted fs-88">
             这台设备设置了访问口令。输入后会记在本机浏览器里，之后不用重复输入。
           </p>
@@ -1302,8 +1292,8 @@ onUnmounted(() => {
       <div v-if="pinPrompt" class="modal-backdrop pin-backdrop" @click.self="pinPrompt = null">
         <div ref="pinRoot" class="modal pin-modal" role="dialog" aria-modal="true" aria-label="输入成员密码">
           <div class="modal-head">
-            <h2>🔒 {{ pinPrompt.avatar }} {{ pinPrompt.name }} 的密码</h2>
-            <button class="icon-btn" aria-label="取消" @click="pinPrompt = null">✕</button>
+            <h2><AppIcon name="key" :size="18" /> {{ pinPrompt.avatar }} {{ pinPrompt.name }} 的密码</h2>
+            <button class="icon-btn" aria-label="取消" @click="pinPrompt = null"><AppIcon name="xmark" :size="18" /></button>
           </div>
           <p class="setting-desc">这位家人设了密码，切换身份前先验证一下。</p>
           <input

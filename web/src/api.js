@@ -26,7 +26,7 @@ export function getAccessCode() {
   return accessCode
 }
 
-async function request(path, { method = 'GET', body, isForm = false, raw = false } = {}) {
+async function request(path, { method = 'GET', body, isForm = false, raw = false, timeout = 20000 } = {}) {
   const headers = {}
   if (accessCode) headers['X-Access-Code'] = accessCode
   // 每个浏览器标签一个 ID：服务端会把写入产生的 SSE 广播发给其他设备，
@@ -43,7 +43,18 @@ async function request(path, { method = 'GET', body, isForm = false, raw = false
     }
   }
 
-  const res = await fetch(path, { method, headers, body: payload })
+  // 没有超时的 fetch 在弱网下会挂很久：首屏骨架一直转、按钮一直 loading，
+  // 用户看到的就是「卡死」。15~20 秒还没响应就直接报错，让上层出「再试一次」。
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeout)
+  let res
+  try {
+    res = await fetch(path, { method, headers, body: payload, signal: ctrl.signal })
+  } catch (err) {
+    throw new Error(err && err.name === 'AbortError' ? '请求超时，检查网络后重试' : '连不上服务端')
+  } finally {
+    clearTimeout(timer)
+  }
   if (res.status === 401) {
     window.dispatchEvent(new Event('fm:locked'))
     throw new Error('访问口令不正确')
@@ -61,7 +72,8 @@ export const api = {
   ping: () => request('/api/ping'),
   config: () => request('/api/config'),
   changelog: () => request('/api/changelog'),
-  bootstrap: () => request('/api/bootstrap'),
+  // 首屏关键请求：15 秒拿不到就报错（骨架已由 boot-guard 兜底），别无限等
+  bootstrap: () => request('/api/bootstrap', { timeout: 15000 }),
   plans: () => request('/api/plans'),
 
   addDish: (dish) => request('/api/dishes', { method: 'POST', body: dish }),

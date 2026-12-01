@@ -5,6 +5,7 @@ import { useModalBehavior } from '../modal'
 import { api } from '../api'
 import { friendlyDate, imageSize, normalizeMeals } from '../utils'
 import DishPhoto from './DishPhoto.vue'
+import AppIcon from './AppIcon.vue'
 
 const emit = defineEmits(['close'])
 const { state, actions, pending } = inject('app')
@@ -13,7 +14,26 @@ const root = ref(null)
 useModalBehavior(() => emit('close'), root)
 
 const orders = computed(() => state.plan?.orders || [])
-const planDate = computed(() => friendlyDate(state.plan?.date || state.selectedDate || state.today))
+
+// 已下单面板可以前后翻：明天、后天、昨天都能看，也能直接给明天点菜。
+// 只改 selectedDate（点菜日期跟着一起走），不碰任何已点的菜。
+const dayISO = computed(() => state.plan?.date || state.selectedDate || state.today)
+const dayOffset = computed(() => {
+  const target = new Date(`${dayISO.value}T12:00:00`)
+  const base = new Date(`${state.today}T12:00:00`)
+  return Math.round((target - base) / 86400000)
+})
+const dayWord = computed(() => ({ 0: '今天', 1: '明天', 2: '后天', [-1]: '昨天' })[dayOffset.value] || '')
+const dayLabel = computed(() => friendlyDate(dayISO.value).replace(' · 今天', ''))
+const canPrev = computed(() => dayOffset.value > -14)
+const canNext = computed(() => dayOffset.value < 14)
+function shiftDay(step) {
+  const d = new Date(`${dayISO.value}T12:00:00`)
+  d.setDate(d.getDate() + step)
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  pick.value = ''
+  actions.selectDate(iso)
+}
 const meals = computed(() => normalizeMeals(state.meals))
 const groups = computed(() => {
   const g = { other: [] }
@@ -51,8 +71,22 @@ async function changeMeal(o, meal) {
   <div class="modal-backdrop" @click.self="emit('close')">
     <div ref="root" class="modal order-panel" role="dialog" aria-modal="true" aria-label="已下单的菜">
       <div class="modal-head">
-        <h2>🧾 已下单 <span class="tiny muted">{{ planDate }} · {{ orders.length }} 道 · {{ doneCount }} 道已上桌</span></h2>
-        <button class="icon-btn" aria-label="关闭" @click="emit('close')">✕</button>
+        <h2>已下单 <span class="tiny muted">{{ orders.length }} 道 · {{ doneCount }} 道已上桌</span></h2>
+        <button class="icon-btn" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
+      </div>
+      <!-- 日期切换：点菜日期跟着走，明天、后天都能直接看和点 -->
+      <div class="order-day-bar">
+        <button class="day-step" type="button" :disabled="!canPrev" aria-label="前一天" @click="shiftDay(-1)">
+          <AppIcon name="chevron-left" :size="18" />
+        </button>
+        <div class="day-now">
+          <b>{{ dayLabel }}</b>
+          <span v-if="dayWord" class="day-word">{{ dayWord }}</span>
+        </div>
+        <button class="day-step" type="button" :disabled="!canNext" aria-label="后一天" @click="shiftDay(1)">
+          <AppIcon name="chevron-right" :size="18" />
+        </button>
+        <button v-if="dayOffset !== 0" class="day-today" type="button" @click="shiftDay(-dayOffset)">回今天</button>
       </div>
       <div class="order-meal-tabs" role="group" aria-label="按餐次查看">
         <button
@@ -94,11 +128,11 @@ async function changeMeal(o, meal) {
               class="icon-btn" :title="o.done ? '标记为没做' : '标记已上桌'"
               :aria-label="o.done ? '标记为没做' : '标记已上桌'"
               :disabled="pending(`toggle:${o.id}`)" @click="actions.toggleOrder(o.id)"
-            >{{ o.done ? '✅' : '⭕' }}</button>
+            ><AppIcon :name="o.done ? 'check-circle' : 'circle'" :size="19" /></button>
             <button
               class="icon-btn icon-btn-danger" title="撤掉这道" aria-label="撤掉这道"
               :disabled="pending(`remove:${o.id}`)" @click="actions.removeOrder(o.id)"
-            >✕</button>
+            ><AppIcon name="xmark" :size="18" /></button>
           </div>
         </div>
         <div v-if="!orders.length" class="empty pad-18">

@@ -22,6 +22,11 @@
     <link rel="apple-touch-startup-image" href="/startup-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-min-device-pixel-ratio: 3)" />
     <link rel="apple-touch-startup-image" href="/startup-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-min-device-pixel-ratio: 2)" />
     <link rel="apple-touch-startup-image" href="/startup-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-min-device-pixel-ratio: 2)" />
+    <!-- 2024–2025 主流机型：漏了这几张，从主屏冷启动会先闪一屏纯白（iOS 匹配不到就显示白底） -->
+    <link rel="apple-touch-startup-image" href="/startup-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-min-device-pixel-ratio: 3)" />
+    <link rel="apple-touch-startup-image" href="/startup-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-min-device-pixel-ratio: 3)" />
+    <link rel="apple-touch-startup-image" href="/startup-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-min-device-pixel-ratio: 3)" />
+    <link rel="apple-touch-startup-image" href="/startup-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-min-device-pixel-ratio: 3)" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="mask-icon" href="/mask-icon.svg" color="#b64f32" />
@@ -42,9 +47,61 @@
     <meta name="twitter:image" content="__SITE_URL__/og-cover.png" />
     <meta name="twitter:image:alt" content="家里吃点啥：今天吃什么，全家一起定" />
     <title>家里吃点啥｜今天吃什么，全家一起定</title>
+    <!-- 首屏骨架：内联在 HTML 里，不等 167KB 主 CSS 与 331KB 主 JS。
+         慢网/冷启动时先看到「正在摆碗筷」，而不是一片空白。
+         Vue 挂载时会清空 #app，骨架随之消失；主 CSS 后到会覆盖这里的同名规则。 -->
+    <style>
+      html { background: #faf6ef; }
+      body { margin: 0; background: #faf6ef; }
+      #app { min-height: 100vh; }
+      .fm-boot {
+        min-height: 100vh; box-sizing: border-box; padding: 24px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: #faf6ef; color: #6f6357;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+      .fm-boot-brand { display: flex; align-items: center; gap: 8px; color: #2e2a26; font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+      .fm-boot-dot { width: 18px; height: 18px; border-radius: 50%; background: #b0472b; }
+      .fm-boot-grid { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+      .fm-boot-grid i { height: 50px; border-radius: 14px; background: #fffdf9; border: 1px solid #eae1d4; animation: fm-boot-pulse 1.6s ease-in-out infinite; }
+      .fm-boot-grid i:nth-child(2) { animation-delay: .16s; }
+      .fm-boot-grid i:nth-child(3) { animation-delay: .32s; }
+      .fm-boot-tip { margin: 0; font-size: 13px; }
+      .fm-boot-tip--error { color: #963b23; max-width: 260px; text-align: center; line-height: 1.6; }
+      .fm-boot-retry {
+        margin-top: 2px; padding: 10px 22px; border: 0; border-radius: 999px;
+        background: #b0472b; color: #fff; font-size: 14px; font-weight: 600;
+        font-family: inherit; cursor: pointer;
+      }
+      .fm-boot-retry:active { transform: scale(.97); }
+      @keyframes fm-boot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+      @media (prefers-color-scheme: dark) {
+        html, body { background: #171310; }
+        .fm-boot { background: #171310; color: #a99d90; }
+        .fm-boot-brand { color: #f0e9e0; }
+        .fm-boot-grid i { background: #251f19; border-color: #3a3129; }
+        .fm-boot-dot { background: #e68f68; }
+        .fm-boot-tip--error { color: #e68f68; }
+        .fm-boot-retry { background: #e68f68; color: #1a1512; }
+      }
+      @media (prefers-reduced-motion: reduce) { .fm-boot-grid i { animation: none; } }
+      /* 手动选了深色、设备却是浅色时，installTheme 会先写 data-theme，这里跟上避免白闪 */
+      html[data-theme="dark"] { background: #171310; }
+      html[data-theme="dark"] body { background: #171310; }
+      html[data-theme="dark"] .fm-boot { background: #171310; color: #a99d90; }
+      html[data-theme="dark"] .fm-boot-brand { color: #f0e9e0; }
+      html[data-theme="dark"] .fm-boot-grid i { background: #251f19; border-color: #3a3129; }
+      html[data-theme="dark"] .fm-boot-dot { background: #e68f68; }
+      html[data-theme="dark"] .fm-boot-tip--error { color: #e68f68; }
+      html[data-theme="dark"] .fm-boot-retry { background: #e68f68; color: #1a1512; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><div class="fm-boot" role="status" aria-label="正在摆碗筷">
+      <div class="fm-boot-brand"><span class="fm-boot-dot"></span>家里吃点啥</div>
+      <div class="fm-boot-grid"><i></i><i></i><i></i></div>
+      <p class="fm-boot-tip">正在摆碗筷…</p>
+    </div></div>
     <!-- 动效浮层：Vue 不托管，节点在加载时就固定好；运行时只改 class / CSS 变量，
          绝不动态增删 DOM，避免与 Vue 渲染产生 insertBefore 竞态 -->
     <div id="fx-layer" aria-hidden="true">
@@ -55,6 +112,9 @@
       <span class="confetti"></span><span class="confetti"></span><span class="confetti"></span>
       <span class="confetti"></span><span class="confetti"></span><span class="confetti"></span>
     </div>
+    <!-- 加载兜底：主 JS 404 / 长时间未挂载时，把骨架换成「重新加载」，避免一直白屏。
+         必须是同源独立文件（CSP 只允许 script-src 'self'），且同步执行、早于主 JS。 -->
+    <script src="/boot-guard.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

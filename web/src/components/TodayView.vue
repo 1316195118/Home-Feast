@@ -10,6 +10,7 @@ import MenuShare from './MenuShare.vue'
 import ShoppingList from './ShoppingList.vue'
 import WeekMenu from './WeekMenu.vue'
 import MealTimeline from './MealTimeline.vue'
+import AppIcon from './AppIcon.vue'
 
 const { state, actions, pending, confirmDialog, choiceDialog } = inject('app')
 const detailId = ref(null)
@@ -553,7 +554,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           <span v-if="chefs.length" class="duty-stack" aria-hidden="true">
             <span v-for="m in chefs.slice(0, 3)" :key="m.id" class="duty-owner-avatar" :style="{ background: m.color }">{{ m.avatar }}</span>
           </span>
-          <span v-else class="duty-claim-emoji" aria-hidden="true">👨‍🍳</span>
+          <span v-else class="duty-claim-emoji" aria-hidden="true"><AppIcon name="chef" :size="22" /></span>
           <span class="duty-owner-info">
             <b>{{ chefs.length ? namesOf(chefs) : '待认领' }}</b>
             <small>{{ dutyHint(chefs, iAmChef, '掌勺') }}</small>
@@ -566,7 +567,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           <span v-if="washers.length" class="duty-stack" aria-hidden="true">
             <span v-for="m in washers.slice(0, 3)" :key="m.id" class="duty-owner-avatar" :style="{ background: m.color }">{{ m.avatar }}</span>
           </span>
-          <span v-else class="duty-claim-emoji" aria-hidden="true">🧽</span>
+          <span v-else class="duty-claim-emoji" aria-hidden="true"><AppIcon name="wash" :size="22" /></span>
           <span class="duty-owner-info">
             <b>{{ washers.length ? namesOf(washers) : '待认领' }}</b>
             <small>{{ dutyHint(washers, iAmWasher, '洗碗') }}</small>
@@ -575,12 +576,12 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           <button v-else class="duty-mini" type="button" :disabled="pending('duty')" @click="toggleDuty('wash')">退出</button>
         </div>
 
-        <button class="btn btn-soft btn-sm duty-roll" type="button" title="全员掷骰，点大的掌勺、点小的洗碗" @click="openPK">🎲 摇骰子</button>
+        <button class="btn btn-soft btn-sm duty-roll" type="button" title="全员掷骰，点大的掌勺、点小的洗碗" @click="openPK"><AppIcon name="dice" :size="15" /> 摇骰子</button>
       </div>
       <p class="duty-hint">只算当前查看的餐次；可以多人一起，一个人也能两头都包。</p>
 
       <div v-if="rosterToday && rosterNames" class="roster-hint" :class="{ 'is-done': !rosterDiff }">
-        <span class="roster-hint-icon">{{ rosterDiff ? '📅' : '✅' }}</span>
+        <span class="roster-hint-icon"><AppIcon :name="rosterDiff ? 'calendar' : 'check-circle'" :size="16" /></span>
         <span class="roster-hint-text">
           <template v-if="rosterDiff">
             按每周排班，{{ selectedDayLabel }}该
@@ -592,7 +593,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
       </div>
 
       <div class="note-line" :class="{ 'is-dirty': noteDirty, 'is-saved': noteSaved }">
-        <span class="note-line-icon" aria-hidden="true">💬</span>
+        <span class="note-line-icon" aria-hidden="true"><AppIcon name="comment" :size="15" /></span>
         <input
           v-model="noteText" class="note-line-input" maxlength="200"
           :placeholder="`给${selectedDayLabel}留句话：想吃点清淡的、晚点开饭…`"
@@ -600,7 +601,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           @blur="saveNote" @keyup.enter="$event.target.blur()"
         />
         <span v-if="pending('note')" class="note-line-hint">保存中…</span>
-        <span v-else-if="noteSaved" class="note-line-saved">✓ 已存</span>
+        <span v-else-if="noteSaved" class="note-line-saved"><AppIcon name="check" :size="12" /> 已存</span>
         <span v-else-if="noteDirty" class="note-line-hint">失焦自动保存</span>
       </div>
     </div>
@@ -615,7 +616,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
       <div id="today-menu-panel" class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">🍽️ {{ selectedDayLabel }}菜单{{ selectedMealName ? ` · ${selectedMealName}` : '' }}</div>
+            <div class="panel-title">{{ selectedDayLabel }}菜单{{ selectedMealName ? ` · ${selectedMealName}` : '' }}</div>
             <div class="section-sub">{{ state.mealPick ? `${selectedMealName}共 ${visibleOrderCount} 道` : '谁点的、做没做好，一眼看清' }}</div>
           </div>
           <div class="panel-head-actions">
@@ -623,13 +624,19 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
               v-if="orders.some((o) => !o.done)" class="btn btn-primary btn-sm"
               :disabled="state.busy > 0" title="把当前菜单里还没上桌的菜一次全标记"
               @click="actions.finishAllOrders()"
-            ><span v-if="state.busy > 0" class="btn-spinner btn-spinner-light" aria-hidden="true" />{{ state.busy > 0 ? '标记中…' : '✅ 全部上桌' }}</button>
+            ><span v-if="state.busy > 0" class="btn-spinner btn-spinner-light" aria-hidden="true" /><AppIcon v-else name="check" :size="15" />{{ state.busy > 0 ? '标记中…' : '全部上桌' }}</button>
             <button
               class="btn btn-soft btn-sm" :disabled="!orders.length"
               @click="timelineOpen = true"
-            >⏱ 做饭时间线</button>
-            <button class="btn btn-soft btn-sm" @click="shoppingOpen = true">🛒 购物清单</button>
+            ><AppIcon name="timer" :size="15" />做饭时间线</button>
+            <button class="btn btn-soft btn-sm" @click="shoppingOpen = true"><AppIcon name="cart" :size="15" />购物清单</button>
             <button class="btn btn-soft btn-sm" @click="state.tab = 'menu'">{{ orders.length ? '再加一道菜' : '开始点菜 ＋' }}</button>
+            <!-- 分享：桌面端排在动作区最右；手机上绝对定位到卡片右上角，随手就能点 -->
+            <button
+              v-if="orders.length" class="panel-share-btn" type="button"
+              aria-label="分享今日菜单" title="分享今日菜单"
+              @click="shareOpen = true"
+            ><AppIcon name="share" :size="19" /></button>
           </div>
         </div>
         <div class="panel-meal-picker" role="group" aria-label="按餐次筛选">
@@ -690,12 +697,12 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
                       :title="o.done ? '标记为还没做' : '标记已上桌'"
                       :disabled="pending(`toggle:${o.id}`)" @click="actions.toggleOrder(o.id)"
                     >
-                      {{ o.done ? '✅' : '⭕' }}
+                      <AppIcon :name="o.done ? 'check-circle' : 'circle'" :size="19" />
                     </button>
                     <button
                       class="icon-btn icon-btn-danger" aria-label="撤掉这道" title="撤掉这道"
                       :disabled="pending(`remove:${o.id}`)" @click="actions.removeOrder(o.id)"
-                    >✕</button>
+                    ><AppIcon name="xmark" :size="18" /></button>
                   </div>
                 </div>
               </TransitionGroup>
@@ -712,7 +719,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
       <div id="today-suggest-panel" class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">💡 今天吃啥</div>
+            <div class="panel-title"><AppIcon name="bulb" :size="16" /> 今天吃啥</div>
             <div class="section-sub">{{ season.label }}天 · 按季节{{ pantryCount ? '、冰箱里的 ' + pantryCount + ' 样食材' : '' }}和口味避雷挑的</div>
           </div>
           <div class="suggest-actions">
@@ -721,13 +728,13 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
               :disabled="diceRolling || !suggestions.length"
               title="从推荐里随机抽一道，直接点菜"
               @click="surprise"
-            ><span class="dice-ico">🎲</span> 随便来一道</button>
-            <button class="btn btn-sm" @click="shuffle" aria-label="换一批推荐">🔄 换一批</button>
+            ><span class="dice-ico"><AppIcon name="dice" :size="15" /></span> 随便来一道</button>
+            <button class="btn btn-sm" @click="shuffle" aria-label="换一批推荐"><AppIcon name="refresh" :size="15" /> 换一批</button>
           </div>
         </div>
 
         <div v-if="expiringItems.length" class="pantry-expiry-banner">
-          <span class="pantry-expiry-icon" aria-hidden="true">⏳</span>
+          <span class="pantry-expiry-icon" aria-hidden="true"><AppIcon name="timer" :size="15" /></span>
           <span>
             <b>先吃掉临期食材：</b>
             <span v-for="(item, index) in expiringItems.slice(0, 4)" :key="item.name">
@@ -739,8 +746,8 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
         </div>
 
         <div v-if="!pantryCount" class="suggest-nudge">
-          <span>🍽️ 推荐现在只按季节和耗时挑。告诉家里冰箱有啥，命中食材的菜会被优先推荐。</span>
-          <button class="btn btn-soft btn-sm" type="button" @click="gotoPantry">🧊 添加冰箱食材</button>
+          <span>推荐现在只按季节和耗时挑。告诉家里冰箱有啥，命中食材的菜会被优先推荐。</span>
+          <button class="btn btn-soft btn-sm" type="button" @click="gotoPantry"><AppIcon name="fridge" :size="15" /> 添加冰箱食材</button>
         </div>
 
         <div class="suggest-grid" :class="{ 'is-swapping': suggesting }">
@@ -760,10 +767,10 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
                 :size="imageSize(state.settings.imageMode)" :alt="s.dish.name"
                 :style="artStyle(s.dish, state.dishes)" width="480" height="360" loading="lazy" decoding="async"
               />
-              <button class="suggest-recipe" title="看做法" aria-label="看做法" @click.stop="detailId = s.dish.id"><span class="badge-ico">📖</span></button>
-              <span v-if="isPicked(s.dish)" class="suggest-picked">✓ 已点</span>
+              <button class="suggest-recipe" title="看做法" aria-label="看做法" @click.stop="detailId = s.dish.id"><span class="badge-ico"><AppIcon name="menu" :size="14" /></span></button>
+              <span v-if="isPicked(s.dish)" class="suggest-picked"><AppIcon name="check" :size="11" /> 已点</span>
               <span v-else-if="pending(`order:${s.dish.id}`)" class="suggest-adding">加菜中…</span>
-              <span v-else class="suggest-add" aria-hidden="true"><span class="badge-ico">＋</span></span>
+              <span v-else class="suggest-add" aria-hidden="true"><span class="badge-ico"><AppIcon name="plus" :size="14" /></span></span>
             </div>
             <span class="suggest-name">{{ s.dish.name }}</span>
             <span class="suggest-reasons">{{ s.reasons.join(' · ') }}</span>
@@ -772,7 +779,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
 
         <div class="snack-strip" v-if="snackPicks.length">
           <div class="snack-strip-head">
-            <span class="snack-strip-title">🍢 来点小吃解馋</span>
+            <span class="snack-strip-title"><AppIcon name="skewer" :size="15" /> 来点小吃解馋</span>
             <button class="btn btn-ghost btn-sm" type="button" @click="shuffleSnacks">换一批</button>
           </div>
           <div class="snack-picks" :class="{ 'is-swapping': snacking }">
@@ -783,14 +790,14 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
               @click="quickOrder(s.dish, $event)"
             >
               <span class="snack-pick-name">{{ s.dish.name }}</span>
-              <span class="snack-pick-plus" aria-hidden="true">{{ isPicked(s.dish) ? '✓' : '＋' }}</span>
+              <span class="snack-pick-plus" aria-hidden="true"><AppIcon :name="isPicked(s.dish) ? 'check' : 'plus'" :size="12" /></span>
             </button>
           </div>
         </div>
 
         <div class="meal-plan">
           <div class="meal-plan-bar">
-            <span class="meal-plan-title">🗓️ 本周菜单</span>
+            <span class="meal-plan-title"><AppIcon name="calendar" :size="15" /> 本周菜单</span>
             <span class="tiny muted">按人数配荤素汤，整周不重样，可导出图片</span>
             <span class="grow"></span>
             <button class="btn btn-soft btn-sm" type="button" @click="weekOpen = true">生成一周菜单</button>

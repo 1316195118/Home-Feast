@@ -2,6 +2,7 @@
 import { computed, inject } from 'vue'
 import { classifyDish } from '../utils'
 import { getRecipe } from '../recipes'
+import AppIcon from './AppIcon.vue'
 
 const { state } = inject('app')
 const CAT = {
@@ -78,7 +79,7 @@ const insights = computed(() => {
   <section class="panel taste-report" :class="{ 'is-empty': !orders.length }">
     <div class="taste-head">
       <div>
-        <div class="panel-title">📊 家庭口味周报</div>
+        <div class="panel-title"><AppIcon name="chart" :size="16" /> 家庭口味周报</div>
         <div class="section-sub">
           {{ orders.length ? `最近 7 天 · ${orders.length} 次点菜 · ${uniqueDishCount} 道不同的菜` : '最近 7 天还没有点菜记录，点过几顿后这里会自动汇总。' }}
         </div>
@@ -131,7 +132,7 @@ const insights = computed(() => {
         <div>
           <div class="taste-subhead">全家好评菜</div>
           <div v-if="topRated.length" class="taste-tags">
-            <span v-for="dish in topRated" :key="dish.id" class="tag">{{ dish.rating === 3 ? '⭐' : '👍' }} {{ dish.name }}</span>
+            <span v-for="dish in topRated" :key="dish.id" class="tag"><AppIcon :name="dish.rating === 3 ? 'star-filled' : 'thumbs-up'" :size="12" /> {{ dish.name }}</span>
           </div>
           <p v-else class="tiny muted">还没有「好吃 / 超赞」评价。</p>
         </div>
@@ -139,7 +140,7 @@ const insights = computed(() => {
 
       <div class="taste-insights">
         <div class="taste-subhead">下周建议</div>
-        <p v-for="(text, index) in insights" :key="index">💡 {{ text }}</p>
+        <p v-for="(text, index) in insights" :key="index"><AppIcon name="bulb" :size="13" /> {{ text }}</p>
       </div>
     </template>
   </section>

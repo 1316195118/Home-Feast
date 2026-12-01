@@ -6,6 +6,7 @@ import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
 import WeChatShareActions from './WeChatShareActions.vue'
 import ShoppingList from './ShoppingList.vue'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   startDate: { type: String, default: '' },
@@ -144,8 +145,8 @@ function buildImage() {
   <div ref="root" class="modal-backdrop" @click.self="emit('close')">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="本周菜单">
       <div class="modal-head">
-        <h2>🗓️ 本周菜单</h2>
-        <button class="icon-btn" aria-label="关闭" @click="emit('close')">✕</button>
+        <h2><AppIcon name="calendar" :size="18" /> 本周菜单</h2>
+        <button class="icon-btn" aria-label="关闭" @click="emit('close')"><AppIcon name="xmark" :size="18" /></button>
       </div>
       <p class="setting-desc">
         按人数配出「荤 + 素 + 汤（+ 主食）」，整周尽量不重复；只按季节、冰箱食材和口味打分，不发数据。
@@ -183,8 +184,8 @@ function buildImage() {
       </div>
 
       <div class="setting-actions">
-        <button class="btn btn-primary btn-sm" :disabled="!week.length" @click="shoppingOpen = true">🛒 整周采购清单</button>
-        <button class="btn btn-soft btn-sm" :disabled="!week.length" @click="buildImage">🖼️ 导出图片</button>
+        <button class="btn btn-primary btn-sm" :disabled="!week.length" @click="shoppingOpen = true"><AppIcon name="cart" :size="15" /> 整周采购清单</button>
+        <button class="btn btn-soft btn-sm" :disabled="!week.length" @click="buildImage"><AppIcon name="image" :size="15" /> 导出图片</button>
         <WeChatShareActions
           v-if="preview" :image-data="preview" :filename="`本周菜单-${startDate || state.today}.png`"
           :title="`本周菜单 ${startDate || state.today}`" :text="shareText" save-label="保存到相册"

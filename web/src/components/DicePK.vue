@@ -3,6 +3,7 @@ import { ref, computed, onUnmounted, inject, watch } from 'vue'
 import { useModalBehavior } from '../modal'
 import { isMuted, toggleMuted, playRoll, playWin, playLose, playSafe } from '../audio'
 import { vibrate } from '../feedback'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps({ members: { type: Array, required: true } })
 const emit = defineEmits(['close', 'apply'])
@@ -237,14 +238,14 @@ onUnmounted(() => {
   <div ref="root" class="modal-backdrop" @click.self="emit('close')">
     <div class="modal pk-modal" role="dialog" aria-modal="true" aria-label="骰子 PK">
       <div class="modal-head">
-        <h2>🎲 骰子 PK</h2>
+        <h2><AppIcon name="dice" :size="18" /> 骰子 PK</h2>
         <div class="pk-head-actions">
           <button
             class="icon-btn" :aria-label="soundMuted ? '开启音效' : '关闭音效'"
             :title="soundMuted ? '音效已关闭，点此开启' : '音效已开启，点此关闭'"
             @click="switchSound"
-          >{{ soundMuted ? '🔇' : '🔊' }}</button>
-          <button class="icon-btn" @click="emit('close')" aria-label="关闭">✕</button>
+          ><AppIcon :name="soundMuted ? 'sound-off' : 'sound-on'" :size="18" /></button>
+          <button class="icon-btn" @click="emit('close')" aria-label="关闭"><AppIcon name="xmark" :size="18" /></button>
         </div>
       </div>
       <p class="setting-desc">
@@ -280,12 +281,12 @@ onUnmounted(() => {
             :disabled="!!rollingId"
             @click="rollFor(r.id)"
           >
-            {{ rollingId === r.id ? '摇动中…' : phase === 'tied' ? '再摇一次' : '🎲 摇一摇' }}
+            <AppIcon name="dice" :size="15" /> {{ rollingId === r.id ? '摇动中…' : phase === 'tied' ? '再摇一次' : '摇一摇' }}
           </button>
-          <span v-else-if="decided && r.id === chef.id" class="pk-tag chef-tag">👨‍🍳 掌勺</span>
-          <span v-else-if="decided && r.id === washer.id" class="pk-tag wash-tag">🧽 洗碗</span>
+          <span v-else-if="decided && r.id === chef.id" class="pk-tag chef-tag"><AppIcon name="chef" :size="12" /> 掌勺</span>
+          <span v-else-if="decided && r.id === washer.id" class="pk-tag wash-tag"><AppIcon name="wash" :size="12" /> 洗碗</span>
           <span v-else-if="decided" class="pk-tag safe-tag">安全过关</span>
-          <span v-else-if="r.value != null" class="pk-tag safe-tag">✓ 已摇 {{ r.value }} 点</span>
+          <span v-else-if="r.value != null" class="pk-tag safe-tag"><AppIcon name="check" :size="12" /> 已摇 {{ r.value }} 点</span>
           <span v-else class="pk-tag safe-tag">待摇</span>
         </div>
       </div>
@@ -298,28 +299,28 @@ onUnmounted(() => {
           :class="{ 'is-fx': showResultFx, 'is-win': selfId === chef.id, 'is-lose': selfId === washer.id }"
         >
           <div v-if="showResultFx" class="pk-clash" aria-hidden="true">
-            <span class="pk-clash-a">🎲</span><span class="pk-clash-b">🎲</span>
+            <span class="pk-clash-a"><AppIcon name="dice" :size="26" /></span><span class="pk-clash-b"><AppIcon name="dice" :size="26" /></span>
           </div>
-          <div class="pk-result-title">🎉 结果出来了</div>
+          <div class="pk-result-title"><AppIcon name="dice" :size="16" /> 结果出来了</div>
           <p class="pk-congrat">{{ congrat }}</p>
           <div class="pk-result-line">
-            <span class="pk-role chef-role">👨‍🍳 掌勺</span>
+            <span class="pk-role chef-role"><AppIcon name="chef" :size="13" /> 掌勺</span>
             <strong>{{ chef.avatar }} {{ chef.name }}</strong>
             <span class="pk-points">{{ chef.value }} 点</span>
           </div>
           <div class="pk-result-line">
-            <span class="pk-role wash-role">🧽 洗碗</span>
+            <span class="pk-role wash-role"><AppIcon name="wash" :size="13" /> 洗碗</span>
             <strong>{{ washer.avatar }} {{ washer.name }}</strong>
             <span class="pk-points">{{ washer.value }} 点</span>
           </div>
           <div class="pk-auto-note">{{ alreadyDecided ? '↪ 分工已定好' : '↪ 正在自动定好分工…' }}</div>
-          <button class="btn btn-soft btn-sm pk-restart-btn" @click="restart">🎲 再来一局</button>
+          <button class="btn btn-soft btn-sm pk-restart-btn" @click="restart"><AppIcon name="dice" :size="15" /> 再来一局</button>
         </div>
         <div v-else-if="phase === 'tied'" key="tied" class="pk-wait is-tied">
-          🎲 点数打平，自动加摇…
+          <AppIcon name="dice" :size="14" /> 点数打平，自动加摇…
         </div>
         <div v-else-if="needSelf.length" key="self" class="pk-wait is-self">
-          轮到 <strong>{{ selfName }}</strong>，点「🎲 摇一摇」
+          轮到 <strong>{{ selfName }}</strong>，点「摇一摇」
         </div>
         <div v-else-if="needOthers.length" key="other" class="pk-wait is-other">
           还有 {{ needOthers.length }} 位没摇 · 右上角「我是」切换身份再摇
