@@ -17,7 +17,8 @@
 
 <style scoped>
 .brand-logo {
-  padding: 6px;
+  /* 图案占比从 68% 提到 82%，顶栏 logo 看起来不再偏小、线条更清晰 */
+  padding: 3px;
   color: var(--brand);
   background:
     radial-gradient(circle at 28% 18%, rgba(255, 255, 255, .9), transparent 32%),
