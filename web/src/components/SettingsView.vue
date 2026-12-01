@@ -386,7 +386,6 @@ const updateModalRoot = ref(null)
 useModalBehavior(() => { showUpdateModal.value = false }, updateModalRoot, showUpdateModal)
 function openUpdateFlow(force = false) {
   if (force || updateInfo.value.available) { doUpdate(force); return }
-  showUpdateModal.value = true
   checkUpdate(false)
 }
 const updateSettingsRoot = ref(null)
@@ -1010,25 +1009,31 @@ async function saveRoster() {
           </span>
         </div>
         <p class="setting-desc">
-          从 GitHub 拉取新版本，在容器内直接更新，菜和图片都不会动
+          容器内直接更新，菜和图片都不会动
           <HelpTip text="更新包带 SHA256 校验，下载后原子替换程序并原地重启，容器不会重建。若新版启动失败会自动回滚到旧版；检查更新默认每天自动做一次。" />
         </p>
         <div class="setting-meta tiny muted">
           当前 v{{ state.version }} · {{ updateInfo.available ? `发现 v${updateInfo.latest}` : '已是最新' }} ·
           <button class="update-note-link" type="button" @click="showUpdateSettings = true">更新设置 ›</button>
         </div>
-        <button
-          class="btn btn-soft btn-sm cuisine-manage-btn"
-          :class="{ 'btn-primary': updateInfo.available }"
-          :disabled="updateBusy" :aria-busy="updateBusy"
-          @click="openUpdateFlow()"
-        >
-          <span v-if="updateBusy" class="btn-spinner" :class="updateInfo.available ? 'btn-spinner-light' : ''" aria-hidden="true" />
-          <AppIcon v-else :name="updateInfo.available ? 'arrow-up' : 'search'" :size="15" />
-          {{ updateBusy ? (updateChecking ? '正在检查…' : `更新中 ${updateProgress}%`) : (updateInfo.available ? `更新到 v${updateInfo.latest}` : '检查更新') }}
-          <span class="cuisine-count">{{ updateInfo.available ? '发现新版本' : `v${state.version}` }}</span>
-          <span class="chev">›</span>
-        </button>
+        <div class="update-actions" :class="{ 'has-update': updateInfo.available }">
+          <button
+            class="btn btn-soft btn-sm cuisine-manage-btn"
+            :disabled="updateBusy" :aria-busy="updateChecking" @click="checkUpdate(false)"
+          >
+            <span v-if="updateChecking" class="btn-spinner" aria-hidden="true" />
+            <AppIcon v-else name="search" :size="15" />
+            {{ updateChecking ? '正在检查…' : '检查更新' }}
+            <span class="cuisine-count">v{{ state.version }}</span>
+            <span class="chev">›</span>
+          </button>
+          <button
+            v-if="updateInfo.available" class="btn btn-primary btn-sm update-now-btn"
+            :disabled="updateBusy" :aria-busy="updateApplying" @click="doUpdate(false)"
+          >
+            <AppIcon name="arrow-up" :size="15" /> 立即更新
+          </button>
+        </div>
         <!-- 更新说明与「版本记录」弹窗的当前版本内容完全相同，不再逐条重复渲染。
              这里只给一句摘要，详情统一去版本记录看（带版本号与日期）。 -->
         <div v-if="noteLines.length" class="update-note update-note-brief">
@@ -1150,17 +1155,14 @@ async function saveRoster() {
         </div>
       </Transition>
 
-      <!-- 在线更新独立悬浮窗：检查、确认、下载校验、安装重启全过程都在这里 -->
-      <Transition name="modal">
-        <div v-if="showUpdateModal" ref="updateModalRoot" class="modal-backdrop" @click.self="showUpdateModal = false">
-          <div class="modal update-modal" role="dialog" aria-modal="true" aria-label="在线更新">
-            <div class="modal-head">
-              <h2><AppIcon name="arrow-up" :size="18" /> 在线更新 <span class="tiny muted">v{{ state.version }}</span></h2>
 
-            </div>
-            <div class="update-modal-body">
-          <div
-            v-if="updateStatusVisible"
+
+      <!-- 在线更新独立进度卡片：确认后才弹出，无标题无按钮，只显示进度 -->
+      <Transition name="modal">
+        <div v-if="showUpdateModal" ref="updateModalRoot" class="modal-backdrop update-backdrop" @click.self="showUpdateModal = false">
+          <div class="modal update-modal" role="dialog" aria-modal="true" aria-label="更新进度">
+        <div
+          v-if="updateStatusVisible"
           class="update-progress" :class="`is-${updateVisualState}`"
           role="status" aria-live="polite"
         >
@@ -1203,7 +1205,6 @@ async function saveRoster() {
           <span>{{ updateErr }}</span>
         </div>
 
-            </div>
           </div>
         </div>
       </Transition>

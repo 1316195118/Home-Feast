@@ -1,31 +1,31 @@
 {
-  "version": "1.0.6.6",
-  "publishedAt": "2026-12-02T00:42:46",
-  "note": "**优化**\n- 电脑端设置页重新排版：卡片全部等宽、每行等高，宽屏三列一行排满，尾行不足时通栏填满，不再有大有小和半空\n- 卡片内部统一竖排（标题、说明、当前值、整行按钮），按钮左对齐、箭头靠右，和手机端同一形态\n- 顶栏 logo 图案放大（占比 68% → 82%），碗、筷子、热气更清晰\n\n**修复**\n- 设置页 wide 卡被重复样式覆盖，导致仍跨整行、宽度不一致",
+  "version": "1.0.6.7",
+  "publishedAt": "2026-12-02T01:23:00",
+  "note": "**修复** 设置页当前值右对齐在手机上被媒体查询覆盖不生效，现在家名、餐次、菜系等当前值统一靠右。\n**优化** 菜系弹窗改单列完整显示菜系名，手机上不再截断看不清。",
   "files": {
     "amd64": {
       "name": "menu-linux-amd64",
-      "sha256": "e95ef645975bdb6a73800d6dc98537ed0e5d22a9a080cb198c24f32c48de6345",
+      "sha256": "2268f7d49dd0b0c65ea0c2046290d9ffb216d62707827a4e1aafb905b77c0b9f",
       "size": 20844704,
       "gz": "menu-linux-amd64.gz",
-      "gzSha256": "19c7f84828a5a6ddb6e780ad2655125f442a62baa74145efd340bb0779df4bf8",
-      "gzSize": 14291099
+      "gzSha256": "35befca5286a06f87d0bafb2b36a9a70ffdc6f2d7d0656388d4a75dd125c5f1a",
+      "gzSize": 14291080
     },
     "arm64": {
       "name": "menu-linux-arm64",
-      "sha256": "53047c854a4c6ea066b233c8e9615b92f964d71d64c85c29283e460bb21336e3",
+      "sha256": "611cbf03e736307336007b45956b07def51e76b057c1f4c63d03cae3cb2eeff1",
       "size": 20119712,
       "gz": "menu-linux-arm64.gz",
-      "gzSha256": "3756c4a3bea3c4a6bacc72e15e27c1bee9cf7e17935f9d3d14167509617cf6b1",
-      "gzSize": 13880305
+      "gzSha256": "ac424431fd38a6361575a47416a5a2f1e88b633a42b214dece9b08744491ecde",
+      "gzSize": 13880418
     },
     "armv7": {
       "name": "menu-linux-armv7",
-      "sha256": "0935c1c477d5747297f04bafe7b60e274c3d3fc140b1ad851e0064385ac37255",
+      "sha256": "e9dbc4926f065cbd44e8ff3ab682cd15471327962976c39a25c8326ee5c6bacb",
       "size": 20512928,
       "gz": "menu-linux-armv7.gz",
-      "gzSha256": "2fe5fcb57d67a67901c6a7746fe5ed628c70aa051074d7f3ad75b21816d03702",
-      "gzSize": 14105363
+      "gzSha256": "b468c3f298350f841987698a49ec7c0bfd44a7823827a99440eeffe4fb3603b5",
+      "gzSize": 14105290
     }
   }
 }
