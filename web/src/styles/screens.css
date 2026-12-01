@@ -1728,7 +1728,9 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   .settings-section-copy h3 { font-size: .9rem; }
   .settings-section-copy p { font-size: .68rem; }
   .settings-section-total { padding: 3px 7px; font-size: .58rem; }
-  .settings-section-grid { grid-template-columns: 1fr; gap: 0; }
+  /* 手机单列时不该等高：桌面 grid-auto-rows:1fr 会让内容少的卡被同组最高的卡撑开，
+     按钮再被 margin-top:auto 推到底，中间空白一大片。单列按内容高度自适应即可。 */
+  .settings-section-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 0; }
   .setting-card-wide { grid-column: auto; }
   .setting-card { min-height: 0; padding: 12px 2px 16px; border-radius: 0; }
   /* 特性卡与普通卡同宽：原来左右各外扩 4px，「在线更新」会比别的卡宽 8px */

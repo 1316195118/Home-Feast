@@ -1,31 +1,31 @@
 {
-  "version": "1.0.6.7",
-  "publishedAt": "2026-12-02T01:23:00",
-  "note": "**修复** 设置页当前值右对齐在手机上被媒体查询覆盖不生效，现在家名、餐次、菜系等当前值统一靠右。\n**优化** 菜系弹窗改单列完整显示菜系名，手机上不再截断看不清。",
+  "version": "1.0.6.8",
+  "publishedAt": "2026-12-02T01:47:26",
+  "note": "**修复** 手机端设置页卡片大片空白：版本更新、关于与版权等内容少的卡不再被同行最高卡撑开，按钮紧贴内容",
   "files": {
     "amd64": {
       "name": "menu-linux-amd64",
-      "sha256": "2268f7d49dd0b0c65ea0c2046290d9ffb216d62707827a4e1aafb905b77c0b9f",
+      "sha256": "58c628581162516a24743ad8a53f4645f95d4e2c7b82b04e06de4e0f2433f4a1",
       "size": 20844704,
       "gz": "menu-linux-amd64.gz",
-      "gzSha256": "35befca5286a06f87d0bafb2b36a9a70ffdc6f2d7d0656388d4a75dd125c5f1a",
-      "gzSize": 14291080
+      "gzSha256": "3976c82b06d6bfc542327c0e4b6414b61def98e47c34190f581e27359df7b3c4",
+      "gzSize": 14291045
     },
     "arm64": {
       "name": "menu-linux-arm64",
-      "sha256": "611cbf03e736307336007b45956b07def51e76b057c1f4c63d03cae3cb2eeff1",
+      "sha256": "56f66d8862d686a34bf34318bb4d4d5a886be5b2ac04b650cc9ad8a46dbb3d6f",
       "size": 20119712,
       "gz": "menu-linux-arm64.gz",
-      "gzSha256": "ac424431fd38a6361575a47416a5a2f1e88b633a42b214dece9b08744491ecde",
+      "gzSha256": "930f0bb4ac3fc528afea4170ff0d61261576384e3e04b1ffbd35e0a27a1ad251",
       "gzSize": 13880418
     },
     "armv7": {
       "name": "menu-linux-armv7",
-      "sha256": "e9dbc4926f065cbd44e8ff3ab682cd15471327962976c39a25c8326ee5c6bacb",
+      "sha256": "a751a60a47605b076be817a13519e7b3cf6fdde0dd028e22bbbf85ee94722f1b",
       "size": 20512928,
       "gz": "menu-linux-armv7.gz",
-      "gzSha256": "b468c3f298350f841987698a49ec7c0bfd44a7823827a99440eeffe4fb3603b5",
-      "gzSize": 14105290
+      "gzSha256": "73737c32b08b739b6752552926867a26aa2f92f52683ba884b38483bd60aeac5",
+      "gzSize": 14105245
     }
   }
 }
