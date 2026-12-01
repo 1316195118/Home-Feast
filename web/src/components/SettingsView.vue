@@ -137,6 +137,24 @@ const updateMsg = ref('')
 const updateErr = ref('')
 const updateCard = ref(null)
 const updateStatusVisible = computed(() => updateBusy.value || !!updateMsg.value || !!updateErr.value)
+
+// 更新过程四步：检查版本 → 下载安装包 → 安全校验 → 安装并重启。
+// 后端只有 0/10/85/100 几个进度锚点，前端按它们映射到步骤。
+const updateSteps = [
+  { key: 'check', label: '检查版本' },
+  { key: 'download', label: '下载安装包' },
+  { key: 'verify', label: '安全校验' },
+  { key: 'install', label: '安装并重启' },
+]
+const updateStepIndex = computed(() => {
+  if (updateChecking.value) return 0
+  if (updateChecking.value) return 0
+  if (!updateApplying.value) return -1
+  if (updateProgress.value < 10) return 0
+  if (updateProgress.value < 85) return 1
+  if (updateProgress.value < 95) return 2
+  return 3
+})
 const autoCheck = computed(() => state.settings.autoCheckUpdate !== false) // 默认开
 const LAST_CHECK_KEY = 'fm.update.lastCheck'
 
@@ -158,7 +176,7 @@ const updateStatusLabel = computed(() => ({
   working: updateProgress.value >= 85 ? '正在安装新版本' : '正在下载新版本',
   checking: '正在检查更新',
   available: '新版本已经准备好',
-  success: '当前已经是最新版本',
+  success: '检查完成',
   idle: '更新状态',
 }[updateVisualState.value]))
 const updateStatusIcon = computed(() => ({
@@ -298,6 +316,7 @@ async function doUpdate(force = false) {
     confirmText: force ? '强制重装' : '立即更新', danger: true,
   })
   if (!ok) return
+  showUpdateModal.value = true
   updateApplying.value = true
   updateErr.value = ''
   updateProgress.value = 0
@@ -336,6 +355,7 @@ async function resumeUpdate() {
   try {
     const st = await api.updateStatus()
     if (!st.downloading) return
+    showUpdateModal.value = true
     updateApplying.value = true
     updateProgress.value = Number(st.progress) || 0
     updateMsg.value = st.message || '更新正在进行中…'
@@ -360,6 +380,15 @@ async function resumeUpdate() {
 
 // 更新设置收进二级弹窗：代理这类低频配置不该把卡片撑长
 const showUpdateSettings = ref(false)
+
+const showUpdateModal = ref(false)
+const updateModalRoot = ref(null)
+useModalBehavior(() => { showUpdateModal.value = false }, updateModalRoot, showUpdateModal)
+function openUpdateFlow(force = false) {
+  if (force || updateInfo.value.available) { doUpdate(force); return }
+  showUpdateModal.value = true
+  checkUpdate(false)
+}
 const updateSettingsRoot = ref(null)
 useModalBehavior(() => { showUpdateSettings.value = false }, updateSettingsRoot, showUpdateSettings)
 
@@ -973,8 +1002,7 @@ async function saveRoster() {
         </header>
 
         <div class="settings-section-grid settings-system-grid">
-          <div ref="updateCard" class="setting-card setting-card-wide setting-card-feature sc-update" :class="`is-${updateVisualState}`">
-        <span class="update-card-aura" aria-hidden="true"></span>
+          <div ref="updateCard" class="setting-card setting-card-wide setting-row-layout sc-update" :class="`is-${updateVisualState}`">
         <div class="setting-title">
           <AppIcon name="arrow-up" :size="16" /> 在线更新
           <span class="tag setting-title-tag" :class="updateTagClass">
@@ -985,6 +1013,22 @@ async function saveRoster() {
           从 GitHub 拉取新版本，在容器内直接更新，菜和图片都不会动
           <HelpTip text="更新包带 SHA256 校验，下载后原子替换程序并原地重启，容器不会重建。若新版启动失败会自动回滚到旧版；检查更新默认每天自动做一次。" />
         </p>
+        <div class="setting-meta tiny muted">
+          当前 v{{ state.version }} · {{ updateInfo.available ? `发现 v${updateInfo.latest}` : '已是最新' }} ·
+          <button class="update-note-link" type="button" @click="showUpdateSettings = true">更新设置 ›</button>
+        </div>
+        <button
+          class="btn btn-soft btn-sm cuisine-manage-btn"
+          :class="{ 'btn-primary': updateInfo.available }"
+          :disabled="updateBusy" :aria-busy="updateBusy"
+          @click="openUpdateFlow()"
+        >
+          <span v-if="updateBusy" class="btn-spinner" :class="updateInfo.available ? 'btn-spinner-light' : ''" aria-hidden="true" />
+          <AppIcon v-else :name="updateInfo.available ? 'arrow-up' : 'search'" :size="15" />
+          {{ updateBusy ? (updateChecking ? '正在检查…' : `更新中 ${updateProgress}%`) : (updateInfo.available ? `更新到 v${updateInfo.latest}` : '检查更新') }}
+          <span class="cuisine-count">{{ updateInfo.available ? '发现新版本' : `v${state.version}` }}</span>
+          <span class="chev">›</span>
+        </button>
         <!-- 更新说明与「版本记录」弹窗的当前版本内容完全相同，不再逐条重复渲染。
              这里只给一句摘要，详情统一去版本记录看（带版本号与日期）。 -->
         <div v-if="noteLines.length" class="update-note update-note-brief">
@@ -993,64 +1037,6 @@ async function saveRoster() {
             v{{ state.version }} · 共 {{ noteLines.length }} 项改进，查看版本记录 ›
           </button>
         </div>
-        <div
-          v-if="updateStatusVisible"
-          class="update-progress" :class="`is-${updateVisualState}`"
-          role="status" aria-live="polite"
-        >
-          <div class="update-state-head">
-            <span
-              class="update-state-icon" :class="{ 'is-spinning': updateBusy, 'is-result': !updateBusy }"
-              aria-hidden="true"
-            ><AppIcon :name="updateStatusIcon" :size="16" /></span>
-            <span class="update-state-copy">
-              <strong>{{ updateStatusLabel }}</strong>
-              <span>{{ updateMsg }}</span>
-            </span>
-            <b v-if="updateApplying" class="update-percent">
-              {{ updateProgress }}<small>%</small>
-            </b>
-          </div>
-          <div
-            v-if="updateBusy"
-            class="update-bar"
-            :class="{ 'is-indeterminate': updateChecking, 'is-installing': updateApplying && updateProgress >= 85 }"
-            role="progressbar"
-            :aria-valuenow="updateChecking ? undefined : updateProgress"
-            aria-valuemin="0" aria-valuemax="100"
-            :aria-label="updateChecking ? '正在检查更新' : '在线更新进度'"
-          ><span :style="{ width: updateProgress + '%' }"><i aria-hidden="true"></i></span></div>
-          <span v-if="updatePhaseHint" class="update-phase-hint">{{ updatePhaseHint }}</span>
-        </div>
-        <div v-if="updateErr" class="update-error tiny" role="alert">
-          <span class="update-error-icon" aria-hidden="true">!</span>
-          <span>{{ updateErr }}</span>
-        </div>
-        <div class="setting-actions update-actions">
-          <button
-            class="btn btn-soft btn-sm update-check-btn"
-            :disabled="updateBusy" :aria-busy="updateChecking" @click="checkUpdate(false)"
-          >
-            <span v-if="updateChecking" class="btn-spinner" aria-hidden="true" />
-            <AppIcon v-else name="search" :size="15" />
-            {{ updateChecking ? '正在检查…' : '检查更新' }}
-          </button>
-          <button v-if="updateInfo.available" class="btn btn-primary btn-sm" :disabled="updateBusy" :aria-busy="updateApplying" @click="doUpdate(false)">
-            <span v-if="updateApplying" class="btn-spinner btn-spinner-light" aria-hidden="true" />
-            <AppIcon v-else name="arrow-up" :size="15" />
-            {{ updateApplying ? `更新中 ${updateProgress}%` : `更新到 v${updateInfo.latest}` }}
-          </button>
-          <button v-else class="btn btn-soft btn-sm" :disabled="updateBusy" :aria-busy="updateApplying" @click="doUpdate(true)">
-            <span v-if="updateApplying" class="btn-spinner" aria-hidden="true" />
-            <AppIcon v-else name="refresh" :size="15" />
-            {{ updateApplying ? `更新中 ${updateProgress}%` : '强制重装' }}
-          </button>
-        </div>
-        <button class="btn btn-soft btn-sm cuisine-manage-btn" @click="showUpdateSettings = true">
-          更新设置
-          <span class="cuisine-count">{{ proxyUrl ? '已配代理' : (autoCheck ? '每日检查' : '仅手动') }}</span>
-          <span class="chev">›</span>
-        </button>
       </div>
 
           <div class="setting-card setting-row-layout sc-version">
@@ -1153,8 +1139,70 @@ async function saveRoster() {
             </div>
 
             <div class="modal-foot modal-foot-split">
+              <button class="btn btn-soft btn-sm" :disabled="updateBusy" @click="checkUpdate(false)">
+                {{ updateChecking ? '正在检查…' : '重新检查' }}
+              </button>
+              <button class="btn btn-ghost btn-sm" :disabled="updateBusy" @click="openUpdateFlow(true); showUpdateSettings = false">强制重装</button>
               <span class="grow"></span>
               <button class="btn" @click="showUpdateSettings = false">关闭</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- 在线更新独立悬浮窗：检查、确认、下载校验、安装重启全过程都在这里 -->
+      <Transition name="modal">
+        <div v-if="showUpdateModal" ref="updateModalRoot" class="modal-backdrop" @click.self="showUpdateModal = false">
+          <div class="modal update-modal" role="dialog" aria-modal="true" aria-label="在线更新">
+            <div class="modal-head">
+              <h2><AppIcon name="arrow-up" :size="18" /> 在线更新 <span class="tiny muted">v{{ state.version }}</span></h2>
+
+            </div>
+            <div class="update-modal-body">
+          <div
+            v-if="updateStatusVisible"
+          class="update-progress" :class="`is-${updateVisualState}`"
+          role="status" aria-live="polite"
+        >
+          <div class="update-state-head">
+            <span
+              class="update-state-icon" :class="{ 'is-spinning': updateBusy, 'is-result': !updateBusy }"
+              aria-hidden="true"
+            ><AppIcon :name="updateStatusIcon" :size="16" /></span>
+            <span class="update-state-copy">
+              <strong>{{ updateStatusLabel }}</strong>
+              <span>{{ updateMsg }}</span>
+            </span>
+            <b v-if="updateApplying" class="update-percent">
+              {{ updateProgress }}<small>%</small>
+            </b>
+          </div>
+          <!-- 四步进度：检查版本 → 下载安装包 → 安全校验 → 安装并重启 -->
+          <div v-if="updateStepIndex >= 0" class="update-steps" role="list" aria-label="更新进度">
+            <div
+              v-for="(step, i) in updateSteps" :key="step.key" class="update-step"
+              :class="{ done: i < updateStepIndex, active: i === updateStepIndex }" role="listitem"
+            >
+              <span class="update-step-dot" aria-hidden="true"></span>
+              <span class="update-step-label">{{ step.label }}</span>
+            </div>
+          </div>
+          <div
+            v-else-if="updateBusy"
+            class="update-bar"
+            :class="{ 'is-indeterminate': updateChecking, 'is-installing': updateApplying && updateProgress >= 85 }"
+            role="progressbar"
+            :aria-valuenow="updateChecking ? undefined : updateProgress"
+            aria-valuemin="0" aria-valuemax="100"
+            :aria-label="updateChecking ? '正在检查更新' : '在线更新进度'"
+          ><span :style="{ width: updateProgress + '%' }"><i aria-hidden="true"></i></span></div>
+          <span v-if="updatePhaseHint" class="update-phase-hint">{{ updatePhaseHint }}</span>
+        </div>
+        <div v-if="updateErr" class="update-error tiny" role="alert">
+          <span class="update-error-icon" aria-hidden="true">!</span>
+          <span>{{ updateErr }}</span>
+        </div>
+
             </div>
           </div>
         </div>

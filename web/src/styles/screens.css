@@ -805,7 +805,7 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
 
 /* ---------- 冰箱食材面板：入口在菜谱标题后，每项一张自绘效果图 ---------- */
 .menu-head-actions { display: flex; gap: 8px; align-items: center; flex: none; flex-wrap: nowrap; }
-.menu-order-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.menu-order-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .menu-order-context {
   display: inline-flex;
   align-items: center;
@@ -985,8 +985,8 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .seg-item.is-on {
-  background: var(--surface); color: var(--brand-dark);
-  box-shadow: var(--shadow-sm);
+  background: var(--brand-soft); color: var(--brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 .setting-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; letter-spacing: .005em; }
 .setting-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
@@ -1161,11 +1161,14 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 8%, transparent), var(--shadow-sm);
 }
 .cuisine-count {
-  font-size: 0.76rem; font-weight: 700;
-  color: var(--brand-dark); background: var(--brand-soft);
-  padding: 2px 9px; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 600;
+  color: var(--muted); background: transparent;
+  padding: 2px 0; border-radius: 999px;
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* 操作文字（「改家的名字」「管理用餐时段」）是主操作，字重压一档，当前值退到弱化色 */
+.setting-card .cuisine-manage-btn { font-weight: 800; color: var(--brand-dark); }
+.setting-card .cuisine-manage-btn .chev { color: var(--muted); font-weight: 400; }
 .chev {
   font-size: 1.15rem; line-height: 1; margin-left: 2px;
   transition: transform var(--dur-fast) var(--ease);
@@ -3640,3 +3643,95 @@ html[data-theme="dark"] .update-banner {
 
 /* 弹窗底部：左侧说明文字、右侧主按钮（iOS 的表单底部排布） */
 .modal-foot.modal-foot-split { justify-content: space-between; align-items: center; }
+
+/* 在线更新卡：与其他设置卡同形态，状态块跨整行避免桌面两列错位 */
+.sc-update.setting-row-layout > .update-note,
+.sc-update.setting-row-layout > .update-progress,
+.sc-update.setting-row-layout > .update-error { grid-column: 1 / -1; margin-top: 10px; }
+.sc-update .setting-meta .update-note-link {
+  flex: none; min-width: 0; font-size: inherit; font-weight: 700; white-space: nowrap;
+}
+
+/* 在线更新卡：与其他设置卡同形态，状态块跨整行避免桌面两列错位 */
+.sc-update.setting-row-layout > .update-note,
+.sc-update.setting-row-layout > .update-progress,
+.sc-update.setting-row-layout > .update-error { grid-column: 1 / -1; margin-top: 10px; }
+.sc-update .setting-meta .update-note-link {
+  flex: none; min-width: 0; font-size: inherit; font-weight: 700; white-space: nowrap;
+}
+
+/* 在线更新的四步进度条：连线从前一个圆点画到当前圆点（暖色，跟随主题） */
+.update-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0 10px; padding: 0 2px;
+}
+.update-step {
+  position: relative; display: grid; justify-items: center; gap: 6px;
+  font-size: .68rem; color: var(--muted); text-align: center;
+}
+.update-step::before {
+  content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px;
+  background: var(--line); z-index: 0;
+}
+.update-step:first-child::before { display: none; }
+.update-step.done::before, .update-step.active::before { background: var(--brand); }
+.update-step-dot {
+  position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--line-strong); background: var(--surface);
+}
+.update-step.done .update-step-dot { border-color: var(--brand); background: var(--brand); }
+.update-step.active .update-step-dot {
+  border-color: var(--brand); background: var(--brand-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+.update-step.done .update-step-label,
+.update-step.active .update-step-label { color: var(--brand-dark); font-weight: 800; }
+.update-confirm-copy { margin: 8px 0 10px; font-size: .78rem; color: var(--ink-soft); line-height: 1.6; }
+.update-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.update-confirm-note {
+  margin: 10px 0 0; padding: 8px 10px; border-radius: 10px;
+  background: var(--brand-soft); line-height: 1.55;
+}
+
+/* 在线更新的四步进度条：连线从前一个圆点画到当前圆点（暖色，跟随主题） */
+.update-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0 10px; padding: 0 2px;
+}
+.update-step {
+  position: relative; display: grid; justify-items: center; gap: 6px;
+  font-size: .68rem; color: var(--muted); text-align: center;
+}
+.update-step::before {
+  content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px;
+  background: var(--line); z-index: 0;
+}
+.update-step:first-child::before { display: none; }
+.update-step.done::before, .update-step.active::before { background: var(--brand); }
+.update-step-dot {
+  position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--line-strong); background: var(--surface);
+}
+.update-step.done .update-step-dot { border-color: var(--brand); background: var(--brand); }
+.update-step.active .update-step-dot {
+  border-color: var(--brand); background: var(--brand-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+.update-step.done .update-step-label,
+.update-step.active .update-step-label { color: var(--brand-dark); font-weight: 800; }
+.update-confirm-copy { margin: 8px 0 10px; font-size: .78rem; color: var(--ink-soft); line-height: 1.6; }
+.update-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.update-confirm-note {
+  margin: 10px 0 0; padding: 8px 10px; border-radius: 10px;
+  background: var(--brand-soft); line-height: 1.55;
+}
+
+/* 在线更新独立悬浮窗：宽度略收，头部放「重新检查」和关闭 */
+.update-modal { max-width: 460px; }
+.update-modal-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.update-modal-body { padding-top: 2px; }
+
+/* 在线更新独立悬浮窗：宽度略收，头部放「重新检查」和关闭 */
+.update-modal { max-width: 460px; }
+.update-modal-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.update-modal-body { padding-top: 2px; }
