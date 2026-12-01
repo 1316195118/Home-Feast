@@ -24,7 +24,7 @@
 /* 统一的小转圈：按钮内嵌，浅/深底各一种 */
 .btn-spinner {
   width: 13px; height: 13px; flex: none;
-  border: 2px solid rgba(60, 50, 41, 0.22);
+  border: 2px solid rgba(0, 0, 0, 0.22);
   border-top-color: var(--brand);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -102,7 +102,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background:
-    linear-gradient(105deg, rgba(109, 145, 119, .11), transparent 58%),
+    linear-gradient(105deg, color-mix(in srgb, var(--green) 11%, transparent), transparent 58%),
     var(--surface-soft);
   text-align: left;
   animation: fade-up var(--dur-pop) var(--ease);
@@ -114,7 +114,7 @@
   padding: 0 8px;
   border-radius: 11px;
   background: #3f6b4f;
-  color: #fffaf2;
+  color: #fffdf7;
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .04em;
@@ -193,8 +193,8 @@
   font-size: 1.2rem;
   line-height: 1;
   flex: none;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 2px 6px rgba(90, 66, 42, 0.14);
+  border: 2px solid rgba(0, 0, 0, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 .avatar-lg { width: 50px; height: 50px; font-size: 1.55rem; }
 .avatar-sm { width: 28px; height: 28px; font-size: 0.95rem; border-width: 1px; }
@@ -218,7 +218,7 @@
 .input:focus, .select:focus, .textarea:focus {
   border-color: var(--brand);
   /* 聚焦时边框亮起 + 一圈柔和品牌色光晕，比纯描边更有「被点亮」的反馈 */
-  box-shadow: 0 0 0 3px rgba(192, 90, 60, 0.14), 0 1px 8px rgba(192, 90, 60, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent), 0 1px 8px color-mix(in srgb, var(--brand) 10%, transparent);
 }
 /* 错误态：统一用 --error 语义色，不再复用品牌红棕；同时给淡红底光晕 */
 .input.is-invalid, .select.is-invalid, .textarea.is-invalid {
@@ -232,7 +232,7 @@
 
 .modal-backdrop {
   position: fixed; inset: 0; z-index: var(--z-overlay);
-  background: rgba(52, 39, 27, 0.42);
+  background: rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(3px);
   display: flex; align-items: center; justify-content: center;
   padding: 18px;
@@ -274,7 +274,7 @@
   position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
   z-index: var(--z-toast);
   display: inline-flex; align-items: center; gap: 9px;
-  background: #3c3229; color: #fffaf2;
+  background: var(--toast-bg); color: #fff;
   padding: 10px 18px; border-radius: 999px;
   font-size: 0.88rem; font-weight: 600;
   box-shadow: var(--shadow-lg);
@@ -292,11 +292,11 @@
   color: #fff;
   animation: check-pop var(--dur-pop) var(--ease);
 }
-.toast-success { background: #3f6b4f; }
+.toast-success { background: #3d6b4c; }
 .toast-success .toast-icon { background: rgba(255, 255, 255, 0.22); animation: success-bounce var(--dur-slow) var(--ease-spring); }
-.toast-error { background: #a4462c; }
+.toast-error { background: #9e3b26; }
 .toast-error .toast-icon { background: rgba(255, 255, 255, 0.22); animation: shake-error var(--dur-base) var(--ease); }
-.toast-warn { background: #8a6428; }
+.toast-warn { background: #7d5716; }
 .toast-warn .toast-icon { background: rgba(255, 255, 255, 0.22); }
 
 .empty {
@@ -337,8 +337,8 @@
   position: sticky; top: 0; z-index: var(--z-sticky, 40);
   padding: 7px 14px; text-align: center;
   font-size: 0.76rem; font-weight: 700; letter-spacing: 0.2px;
-  color: #8a5a00; background: #fff4d8;
-  border-bottom: 1px solid #f0dcae;
+  color: #7d5716; background: #fdf0d5;
+  border-bottom: 1px solid #efdcb6;
 }
 @media (prefers-color-scheme: dark) {
   .net-banner { color: #ffd88a; background: #43371a; border-bottom-color: #5c4a22; }
@@ -349,8 +349,8 @@
 .toast-action {
   flex: none; margin-left: 10px; padding: 3px 10px;
   font-size: 0.76rem; font-weight: 800;
-  color: #fff; background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px;
   cursor: pointer; transition: background var(--dur-fast) var(--ease);
 }
 .toast-action:hover { background: rgba(255, 255, 255, 0.3); }
@@ -376,7 +376,7 @@
 .cook-mask {
   position: fixed; inset: 0; z-index: var(--z-modal);
   display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(48, 38, 30, 0.45); backdrop-filter: blur(3px);
+  background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px);
 }
 .cook-sheet {
   width: 100%; max-width: 560px; max-height: 94vh;
@@ -391,8 +391,8 @@
 .cook-title b { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cook-progress { font-size: 0.85rem; font-weight: 700; color: var(--muted); flex: none; }
 .cook-lock {
-  font-size: 0.72rem; font-weight: 700; color: #8a5a00;
-  background: #fff4d8; padding: 2px 7px; border-radius: 999px; flex: none;
+  font-size: 0.72rem; font-weight: 700; color: #7d5716;
+  background: #fdf0d5; padding: 2px 7px; border-radius: 999px; flex: none;
 }
 .cook-progress-bar { height: 4px; border-radius: 999px; background: var(--paper-deep); margin: 10px 0 4px; overflow: hidden; }
 .cook-progress-bar span {
@@ -486,13 +486,13 @@ html.font-changing { transition: font-size var(--dur-fast) var(--ease); }
   z-index: var(--z-dropdown);
   display: block; width: max-content; max-width: min(270px, 72vw);
   padding: 9px 12px; border-radius: 11px;
-  font-size: 0.74rem; font-weight: 500; line-height: 1.6; color: #fffaf2;
-  background: #3c3229; box-shadow: var(--shadow-lg);
+  font-size: 0.74rem; font-weight: 500; line-height: 1.6; color: #fffdf7;
+  background: #2e2a26; box-shadow: var(--shadow-lg);
   pointer-events: none;
 }
 .help-pop::after {
   content: ''; position: absolute; left: 50%; bottom: -5px;
-  width: 10px; height: 10px; background: #3c3229; transform: translateX(-50%) rotate(45deg);
+  width: 10px; height: 10px; background: #2e2a26; transform: translateX(-50%) rotate(45deg);
 }
 .help-fade-enter-active, .help-fade-leave-active { transition: opacity 0.15s var(--ease), transform 0.15s var(--ease); }
 .help-fade-enter-from, .help-fade-leave-to { opacity: 0; transform: translateX(-50%) translateY(4px); }
@@ -519,22 +519,22 @@ html.font-changing { transition: font-size var(--dur-fast) var(--ease); }
 /* 球形果实 */
 .f-sphere { inset: 3px 2px 4px; border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, var(--c-l), var(--c) 55%, var(--c-d));
-  box-shadow: inset -4px -5px 8px rgba(0,0,0,.16), 1px 3px 4px rgba(0,0,0,.22); }
+  box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.16), 1px 3px 4px rgba(0, 0, 0, 0.22); }
 .f-sphere .f-stem { top: -2px; left: 48%; width: 3px; height: 8px; border-radius: 2px; background: #6b7a3a; transform: rotate(9deg); }
 .f-sphere .f-leaf { top: 0; left: 57%; width: 12px; height: 6px; border-radius: 60% 0; background: #6fa03c; transform: rotate(-18deg); }
 /* 锥形根菜：胡萝卜 */
 .f-cone { bottom: 3px; left: 11px; width: 13px; height: 23px;
   background: linear-gradient(100deg, #f7a24a, #e2761f 60%, #b85512);
   clip-path: polygon(50% 0, 100% 18%, 62% 100%, 38% 100%, 0 18%);
-  filter: drop-shadow(1px 2px 2px rgba(0,0,0,.2)); }
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.2)); }
 .f-cone::after { content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(105deg, transparent 0 5px, rgba(0,0,0,.08) 5px 6px); }
+  background: repeating-linear-gradient(105deg, transparent 0 5px, rgba(0, 0, 0, 0.08) 5px 6px); }
 .f-cone-leaf { top: -3px; left: 2px; width: 9px; height: 9px; border-radius: 50% 50% 0 50%; background: #5e9438; transform: rotate(-32deg); }
 .f-cone-leaf.b { left: 12px; transform: rotate(38deg); }
 /* 长条：黄瓜/茄子/玉米 */
 .f-long { top: 7px; left: 6px; width: 23px; height: 13px; border-radius: 40% 45% 45% 40%;
   background: linear-gradient(160deg, var(--c-l), var(--c) 55%, var(--c-d));
-  transform: rotate(-24deg); box-shadow: inset -3px -3px 5px rgba(0,0,0,.16), 1px 2px 3px rgba(0,0,0,.2); }
+  transform: rotate(-24deg); box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.16), 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-long-tip { right: -2px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-d); }
 /* 叶菜：层叠叶片 */
 .f-leafy { inset: 4px 3px; }
@@ -545,99 +545,99 @@ html.font-changing { transition: font-size var(--dur-fast) var(--ease); }
 /* 蛋 */
 .f-egg { inset: 3px 7px 2px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
   background: radial-gradient(circle at 34% 26%, #fffdf7, #f0e2c4 60%, #d8c39a);
-  box-shadow: inset -3px -4px 6px rgba(120,90,40,.2), 1px 2px 3px rgba(0,0,0,.18); }
+  box-shadow: inset -3px -4px 6px rgba(0, 0, 0, 0.2), 1px 2px 3px rgba(0, 0, 0, 0.18); }
 /* 鱼：梭形 + 尾 */
 .f-fish { top: 11px; left: 4px; width: 22px; height: 11px; border-radius: 60% 40% 45% 55%;
   background: linear-gradient(160deg, #b9d6e2, #6f9fb8 60%, #47788f);
-  transform: rotate(-12deg); box-shadow: 1px 2px 3px rgba(0,0,0,.18); }
+  transform: rotate(-12deg); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.18); }
 .f-tail { right: -7px; top: 1px; width: 9px; height: 10px; background: #6f9fb8; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
 .f-eye { left: 4px; top: 3px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #223; }
 .f-fin { left: 10px; top: -3px; width: 8px; height: 6px; background: #8fb9cc; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
 /* 虾：弯钩 */
 .f-shrimp { inset: 5px 6px 4px; border: 5px solid #f08a6a; border-left-color: transparent; border-bottom-color: #d76a4c;
-  border-radius: 50%; transform: rotate(35deg); box-shadow: 1px 2px 3px rgba(0,0,0,.16); }
+  border-radius: 50%; transform: rotate(35deg); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.16); }
 .f-shrimp .f-eye { left: -2px; top: -3px; width: 3px; height: 3px; background: #633; border-radius: 50%; }
 /* 肉块：大理石纹 */
 .f-meat { top: 8px; left: 5px; width: 24px; height: 18px; border-radius: 5px 8px 6px 7px;
   background: linear-gradient(150deg, #d9665c, #b23a35 65%, #8e2a28);
-  box-shadow: inset -3px -3px 5px rgba(0,0,0,.18), 1px 2px 3px rgba(0,0,0,.2); }
-.f-fat { inset: 4px 6px; background: repeating-linear-gradient(48deg, transparent 0 4px, rgba(255,220,205,.55) 4px 6px); border-radius: 4px; }
+  box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.18), 1px 2px 3px rgba(0, 0, 0, 0.2); }
+.f-fat { inset: 4px 6px; background: repeating-linear-gradient(48deg, transparent 0 4px, rgba(0, 0, 0, 0.55) 4px 6px); border-radius: 4px; }
 /* 蘑菇 */
 .f-mushroom { top: 6px; left: 5px; width: 23px; height: 15px; border-radius: 50% 50% 25% 25%;
   background: radial-gradient(circle at 35% 25%, #d8c1a0, #9c7b58 70%, #74563c);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-stem2 { bottom: -6px; left: 8px; width: 7px; height: 10px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #e8dcc4, #c4b191); }
 /* 奶盒 */
 .f-carton { top: 4px; left: 9px; width: 17px; height: 26px; border-radius: 2px;
   background: linear-gradient(100deg, #eef5f7, #cfe0e6 70%, #a9c2ca);
-  clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%); box-shadow: 1px 2px 3px rgba(0,0,0,.16); }
+  clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.16); }
 .f-cap { top: 3px; left: 5px; width: 7px; height: 5px; border-radius: 2px; background: #5b8fa6; }
 /* 碗装主食 */
 .f-bowl { bottom: 3px; left: 3px; width: 28px; height: 16px; border-radius: 3px 3px 50% 50%;
-  background: linear-gradient(160deg, #fbf6ee, #ddd0bd); box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
+  background: linear-gradient(160deg, #fbf6ee, #ddd0bd); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-foodtop { top: -4px; left: 2px; width: 24px; height: 9px; border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #fffdf8, #e8e0cf); }
 /* 豆粒 */
 .f-beans { inset: 6px 5px; }
-.f-beans span { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d9e89a, #9ab34e); box-shadow: 1px 1px 2px rgba(0,0,0,.15); }
+.f-beans span { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d9e89a, #9ab34e); box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.15); }
 .f-beans span:nth-child(1){left:0;top:2px} .f-beans span:nth-child(2){left:11px;top:0}
 .f-beans span:nth-child(3){left:4px;top:12px} .f-beans span:nth-child(4){left:16px;top:11px}
 /* 通用块 */
 .f-cube { top: 8px; left: 6px; width: 23px; height: 19px; border-radius: 5px;
-  background: linear-gradient(150deg, var(--c-l), var(--c) 60%, var(--c-d)); box-shadow: inset -3px -3px 5px rgba(0,0,0,.16), 1px 2px 3px rgba(0,0,0,.2); }
+  background: linear-gradient(150deg, var(--c-l), var(--c) 60%, var(--c-d)); box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.16), 1px 2px 3px rgba(0, 0, 0, 0.2); }
 @media (prefers-reduced-motion: reduce) { .food3d { transition: none; } }
 
 /* 补：贝类 / 海带 / 青椒 / 西兰花 / 洋葱 / 南瓜 / 姜 / 豆腐 / 腐竹 / 香蕉 / 菠萝 */
 .f-shell { top: 9px; left: 5px; width: 24px; height: 19px; border-radius: 50% 50% 46% 46% / 70% 70% 30% 30%;
   background: radial-gradient(circle at 38% 28%, #f0e6d4, var(--c) 62%, #9a8a76);
   clip-path: polygon(50% 0, 100% 26%, 86% 100%, 14% 100%, 0 26%);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
-.f-shell-rib { position: absolute; top: 4px; bottom: 3px; width: 1px; background: rgba(120,100,80,.3); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
+.f-shell-rib { position: absolute; top: 4px; bottom: 3px; width: 1px; background: rgba(0, 0, 0, 0.3); }
 .f-shell-rib:nth-child(1){left:32%} .f-shell-rib:nth-child(2){left:50%} .f-shell-rib:nth-child(3){left:68%}
 .f-kelp { top: 6px; left: 8px; width: 18px; height: 24px; }
 .f-kelp span { position: absolute; inset: 0;
   background: linear-gradient(120deg, #7fb36a, var(--c) 55%, #2f5738);
   border-radius: 40% 60% 45% 55% / 20% 30% 70% 80%;
-  transform: rotate(-8deg); box-shadow: 1px 2px 3px rgba(0,0,0,.18); }
+  transform: rotate(-8deg); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.18); }
 .f-pepper { top: 8px; left: 7px; width: 21px; height: 20px; border-radius: 46% 46% 40% 40%;
   background: radial-gradient(circle at 34% 26%, #86c95c, var(--c) 58%, #2f6a22);
-  box-shadow: inset -3px -3px 5px rgba(0,0,0,.15), 1px 2px 3px rgba(0,0,0,.2); }
+  box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.15), 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-pepper-stem { top: -4px; left: 9px; width: 3px; height: 7px; border-radius: 2px; background: #4a7a30; }
 .f-broccoli { top: 7px; left: 6px; width: 23px; height: 18px; border-radius: 50% 50% 40% 40%;
   background: radial-gradient(circle at 30% 26%, #7fc25a, var(--c) 55%, #2c5a22);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-broc-stem { bottom: -7px; left: 9px; width: 6px; height: 9px; border-radius: 0 0 3px 3px; background: #a8c98a; }
 .f-onion { top: 6px; left: 6px; width: 23px; height: 22px; border-radius: 50% 50% 46% 46%;
   background: radial-gradient(circle at 34% 26%, #f0d8ea, var(--c) 58%, #8f6a88);
-  box-shadow: inset -3px -3px 5px rgba(0,0,0,.13), 1px 2px 3px rgba(0,0,0,.18); }
+  box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.13), 1px 2px 3px rgba(0, 0, 0, 0.18); }
 .f-onion-sprout { top: -5px; left: 12px; width: 3px; height: 8px; border-radius: 2px; background: #7a9a52; transform: rotate(-10deg); }
 .f-pumpkin { top: 9px; left: 4px; width: 26px; height: 18px; border-radius: 50%;
   background: radial-gradient(circle at 34% 26%, #f5b45e, var(--c) 58%, #a85a12);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
-.f-pumpkin-rib { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1px; background: rgba(140,70,10,.3); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
+.f-pumpkin-rib { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1px; background: rgba(0, 0, 0, 0.3); }
 .f-pumpkin-stem { top: -4px; left: 11px; width: 4px; height: 6px; border-radius: 2px; background: #7a5a2a; }
 .f-ginger { inset: 9px 6px 8px; }
 .f-ginger span { position: absolute; border-radius: 46% 54% 40% 60%;
-  background: linear-gradient(140deg, #ecd8a8, var(--c) 60%, #a88848); box-shadow: 1px 2px 3px rgba(0,0,0,.18); }
+  background: linear-gradient(140deg, #ecd8a8, var(--c) 60%, #a88848); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.18); }
 .f-ginger span:nth-child(1) { inset: 2px 8px 0 4px; }
 .f-ginger span:nth-child(2) { right: 0; top: 0; width: 13px; height: 11px; transform: rotate(-16deg); }
 .f-tofu { top: 8px; left: 6px; width: 22px; height: 19px; border-radius: 3px;
   background: linear-gradient(150deg, #fffdf8, var(--c) 70%, #ddd6c4);
-  box-shadow: inset -2px -2px 4px rgba(0,0,0,.08), 1px 2px 3px rgba(0,0,0,.16); }
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.08), 1px 2px 3px rgba(0, 0, 0, 0.16); }
 .f-stick { inset: 6px 5px; }
 .f-stick span { position: absolute; left: 4px; right: 3px; height: 3.5px; border-radius: 2px;
-  background: linear-gradient(90deg, #f2dda8, var(--c)); box-shadow: 1px 1px 2px rgba(0,0,0,.14); }
+  background: linear-gradient(90deg, #f2dda8, var(--c)); box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.14); }
 .f-stick span:nth-child(1){top:3px;transform:rotate(-4deg)}
 .f-stick span:nth-child(2){top:11px;transform:rotate(2deg)}
 .f-stick span:nth-child(3){top:19px;transform:rotate(-2deg)}
 .f-banana { top: 9px; left: 5px; width: 24px; height: 15px;
   border: 6px solid var(--c); border-top-color: transparent; border-left-color: transparent;
   border-radius: 50%; transform: rotate(-24deg);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.16); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.16); }
 .f-banana-tip { position: absolute; right: -3px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: #7a6a2a; }
 .f-pineapple { top: 10px; left: 7px; width: 20px; height: 20px; border-radius: 46% 46% 44% 44%;
   background: repeating-linear-gradient(48deg, #d8a83a 0 3px, #c08e28 3px 6px);
-  box-shadow: 1px 2px 3px rgba(0,0,0,.2); }
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2); }
 .f-pine-leaf { position: absolute; top: -7px; width: 5px; height: 10px; border-radius: 50% 50% 0 0; background: #5e9a3c; }
 .f-pine-leaf.a { left: 4px; transform: rotate(-18deg); }
 .f-pine-leaf.b { left: 8px; transform: rotate(2deg); }

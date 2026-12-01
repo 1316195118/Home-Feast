@@ -6,6 +6,7 @@ import TodayView from './components/TodayView.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import AddToHomeScreen from './components/AddToHomeScreen.vue'
 import BrandLogo from './components/BrandLogo.vue'
+import AppIcon from './components/AppIcon.vue'
 import ViewLoading from './components/ViewLoading.vue'
 import ViewLoadError from './components/ViewLoadError.vue'
 import PrivacyView from './components/PrivacyView.vue'
@@ -76,11 +77,11 @@ function scheduleIdlePrefetch() {
 }
 
 const tabs = [
-  { key: 'today', label: '今天', icon: '🍚' },
-  { key: 'menu', label: '菜谱', icon: '📖' },
-  { key: 'family', label: '家人', icon: '👨‍👩‍👧' },
-  { key: 'history', label: '记录', icon: '🗓️' },
-  { key: 'settings', label: '设置', icon: '⚙️' },
+  { key: 'today', label: '今天', icon: 'today' },
+  { key: 'menu', label: '菜谱', icon: 'menu' },
+  { key: 'family', label: '家人', icon: 'family' },
+  { key: 'history', label: '记录', icon: 'history' },
+  { key: 'settings', label: '设置', icon: 'settings' },
 ]
 
 const tabKeys = new Set(tabs.map((tab) => tab.key))
@@ -1163,7 +1164,7 @@ onUnmounted(() => {
             v-if="state.ready && !isPublicPage && state.tab === 'today'"
             class="top-icon-btn" type="button" aria-label="分享今日菜单" title="分享今日菜单"
             @click="emitShare"
-          >📤</button>
+          ><AppIcon name="share" :size="21" /></button>
           <div class="user-switch" v-if="state.ready">
             <span class="user-switch-label">我是</span>
             <select
@@ -1184,7 +1185,7 @@ onUnmounted(() => {
           @touchstart.passive="prefetchView(t.key)"
           @click="goTab(t.key)"
         >
-          <span class="tab-icon">{{ t.icon }}</span><span>{{ t.label }}</span>
+          <span class="tab-icon"><AppIcon :name="t.icon" :size="22" /></span><span class="tab-label">{{ t.label }}</span>
         </button>
       </nav>
     </header>

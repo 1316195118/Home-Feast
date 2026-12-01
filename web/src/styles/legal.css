@@ -8,8 +8,8 @@
   border: 1px solid var(--line);
   border-radius: calc(var(--radius-lg) + 6px);
   background:
-    radial-gradient(circle at 92% 12%, rgba(182, 79, 50, .13), transparent 25%),
-    radial-gradient(circle at 8% 100%, rgba(109, 145, 119, .13), transparent 30%),
+    radial-gradient(circle at 92% 12%, rgba(0, 0, 0, 0.13), transparent 25%),
+    radial-gradient(circle at 8% 100%, color-mix(in srgb, var(--green) 13%, transparent), transparent 30%),
     linear-gradient(125deg, var(--hero-1), var(--hero-2) 58%, var(--hero-3));
   box-shadow: var(--shadow);
 }

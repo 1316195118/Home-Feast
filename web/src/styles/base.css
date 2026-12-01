@@ -6,6 +6,12 @@ html, body, #app { min-height: 100%; }
 html {
   scrollbar-gutter: stable;
   background: var(--paper);
+  /* 原生控件（下拉框、滚动条、日期选择）跟随应用主题，而不是跟随系统：
+     系统深色 + 应用浅色时，select 不再弹出一块黑底白字。 */
+  color-scheme: light;
+  /* 横屏时 iOS 会自动放大正文字号，这里显式关掉，保持设计稿的排版比例 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   /* 长列表滚到尽头后继续拖动时，不让浏览器把页面拉出画布露出白底，
      也不触发下拉刷新。PWA 内刷新必须由应用自己的更新按钮控制。 */
   overscroll-behavior-y: none;
@@ -24,16 +30,17 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 用纯 CSS 点纹模拟纸张质感，不引入任何图片/字体素材 */
+/* 用纯 CSS 点纹模拟纸张质感，不引入任何图片/字体素材。
+   精细版：点更细（0.5px）、网格 16px、透明度略降，远看是纸，近看不上脏。 */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(150, 118, 82, 0.13) 0.6px, transparent 0.6px);
-  background-size: 15px 15px;
-  opacity: 0.5;
+  background-image: radial-gradient(rgba(120, 94, 64, 0.11) 0.5px, transparent 0.5px);
+  background-size: 16px 16px;
+  opacity: 0.45;
 }
 
 #app { position: relative; z-index: 1; }
@@ -48,7 +55,7 @@ button { cursor: pointer; }
 a { color: var(--brand); }
 
 :focus-visible {
-  outline: 3px solid rgba(192, 90, 60, 0.35);
+  outline: 3px solid color-mix(in srgb, var(--brand) 35%, transparent);
   outline-offset: 2px;
 }
 
@@ -328,7 +335,7 @@ html.theme-switching :where(body, .card, .panel, .today-hero, .modal, .btn, .chi
   100% { opacity: 0; transform: scale(3.4); }
 }
 :is(.btn, .icon-btn, .chip, .tab, .user-pick-item).is-tapped {
-  box-shadow: 0 0 0 2px var(--brand-soft), 0 0 0 4px rgba(192, 90, 60, 0.16);
+  box-shadow: 0 0 0 2px var(--brand-soft), 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent);
   transition: box-shadow var(--dur-mid) var(--ease-out);
 }
 /* 键盘可达性：焦点环同样是「指向」反馈的一种 */
@@ -341,7 +348,7 @@ html.theme-switching :where(body, .card, .panel, .today-hero, .modal, .btn, .chi
 .busy-bar {
   position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: var(--z-progress);
   overflow: hidden; pointer-events: none;
-  background: rgba(192, 90, 60, 0.12);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
 }
 .busy-bar::after {
   content: ""; position: absolute; inset: 0;
@@ -351,6 +358,13 @@ html.theme-switching :where(body, .card, .panel, .today-hero, .modal, .btn, .chi
 
 /* 弹窗打开时锁背景滚动（不改变滚动位置，避免 iOS 抖动） */
 body.has-modal { overflow: hidden; }
+/* 弹窗/抽屉打开时，背景里的悬浮操作条一并让位：
+   否则「已下桌」「回到顶部」会浮在抽屉内容上，看起来像可点，实际点不到。 */
+body.has-modal .order-fab,
+body.has-modal .back-top {
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
 
 /* ---------- 触摸设备上的 hover 兜底 ---------- */
 /* 手机上 :hover 会一直保持到下次点击：按钮和卡片被 translateY 抬起后会「粘」在半空，
@@ -371,6 +385,10 @@ body.has-modal { overflow: hidden; }
   .page-back-enter-from, .page-back-leave-to {
     transform: none;
   }
+  /* 触屏按下：整张卡片轻微内缩，给出「确实点到了」的反馈（HIG：每个可点元素都要有按压态） */
+  :is(.dish-card, .suggest-card, .setting-card, .member-card, .history-card, .pantry-card):active {
+    transform: scale(0.985);
+  }
 }
 
 /* ---------- 下拉刷新指示器 ---------- */
@@ -385,15 +403,15 @@ body.has-modal { overflow: hidden; }
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 0.78rem;
   font-weight: 700;
-  box-shadow: 0 6px 20px rgba(120, 60, 40, 0.25);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   pointer-events: none;
   white-space: nowrap;
 }
-.pull-indicator.is-ready { background: var(--green-dark, #6a9b78); }
-.pull-indicator.is-done { background: var(--green-dark, #6a9b78); }
+.pull-indicator.is-ready { background: var(--green-dark); }
+.pull-indicator.is-done { background: var(--green-dark); }
 .pull-spinner {
   display: inline-block;
   font-size: 1rem;

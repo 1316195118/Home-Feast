@@ -96,7 +96,7 @@ function buildImage() {
   ctx.scale(dpr, dpr)
 
   // 暖米纸底 + 细点纹
-  ctx.fillStyle = '#fbf6ee'
+  ctx.fillStyle = '#faf6ef'
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = 'rgba(192, 90, 60, 0.055)'
   for (let x = 14; x < W; x += 18) {
@@ -106,11 +106,11 @@ function buildImage() {
   // 标题卡
   roundRect(ctx, PAD, 28, W - PAD * 2, 92, 18)
   ctx.fillStyle = '#fffdf9'; ctx.fill()
-  ctx.strokeStyle = '#e9ddca'; ctx.lineWidth = 1; ctx.stroke()
-  ctx.fillStyle = '#c05a3c'
+  ctx.strokeStyle = '#eae1d4'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.fillStyle = '#b0472b'
   ctx.font = `bold 28px ${FONT}`
   ctx.fillText('家里吃点啥 · 本周菜单', PAD + 22, 72)
-  ctx.fillStyle = '#948576'
+  ctx.fillStyle = '#6f6357'
   ctx.font = `15px ${FONT}`
   const range = week.value.length ? `${week.value[0].label} – ${week.value[week.value.length - 1].label}` : ''
   ctx.fillText(`${people.value} 人份 · ${range} · 共 ${totalDishes.value} 道`, PAD + 22, 101)
@@ -118,20 +118,20 @@ function buildImage() {
   // 每天一块：日期行 + 菜名（可换行）+ 分隔线
   let y = HEAD
   for (const r of rows) {
-    ctx.fillStyle = '#c05a3c'
+    ctx.fillStyle = '#b0472b'
     ctx.font = `bold 20px ${FONT}`
     ctx.fillText(`${r.day.label} ${r.day.weekday}`, PAD, y + 20)
     y += 30
-    ctx.fillStyle = '#3c3229'
+    ctx.fillStyle = '#2e2a26'
     ctx.font = `19px ${FONT}`
     for (const line of r.lines) { ctx.fillText(line, PAD + 4, y + 18); y += 26 }
-    ctx.strokeStyle = '#eee3d2'; ctx.lineWidth = 1
+    ctx.strokeStyle = '#f3ece1'; ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(PAD, y + 6); ctx.lineTo(W - PAD, y + 6); ctx.stroke()
     y += GAP
   }
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#948576'
+  ctx.fillStyle = '#6f6357'
   ctx.font = `15px ${FONT}`
   ctx.fillText('今天也要好好吃饭  ·  家里吃点啥', W / 2, H - 24)
   previewHeight.value = H * dpr

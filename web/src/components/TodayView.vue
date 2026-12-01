@@ -555,7 +555,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           </span>
           <span v-else class="duty-claim-emoji" aria-hidden="true">👨‍🍳</span>
           <span class="duty-owner-info">
-            <b>{{ chefs.length ? namesOf(chefs) : '还没人认领' }}</b>
+            <b>{{ chefs.length ? namesOf(chefs) : '待认领' }}</b>
             <small>{{ dutyHint(chefs, iAmChef, '掌勺') }}</small>
           </span>
           <button v-if="!iAmChef" class="duty-mini duty-mini-ghost" type="button" :disabled="pending('duty')" @click="toggleDuty('chef')">+ 我来</button>
@@ -568,7 +568,7 @@ const totalMinutes = computed(() => orders.value.reduce((sum, o) => {
           </span>
           <span v-else class="duty-claim-emoji" aria-hidden="true">🧽</span>
           <span class="duty-owner-info">
-            <b>{{ washers.length ? namesOf(washers) : '还没人认领' }}</b>
+            <b>{{ washers.length ? namesOf(washers) : '待认领' }}</b>
             <small>{{ dutyHint(washers, iAmWasher, '洗碗') }}</small>
           </span>
           <button v-if="!iAmWasher" class="duty-mini duty-mini-ghost" type="button" :disabled="pending('duty')" @click="toggleDuty('wash')">+ 我来</button>

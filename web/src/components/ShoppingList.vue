@@ -196,7 +196,7 @@ function buildImage() {
   ctx.scale(dpr, dpr)
 
   // 暖米纸底 + 细点纹
-  ctx.fillStyle = '#fbf6ee'
+  ctx.fillStyle = '#faf6ef'
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = 'rgba(192, 90, 60, 0.055)'
   for (let x = 14; x < W; x += 18) {
@@ -208,11 +208,11 @@ function buildImage() {
   // 标题卡
   roundRect(ctx, PAD, 30, W - PAD * 2, 96, 18)
   ctx.fillStyle = '#fffdf9'; ctx.fill()
-  ctx.strokeStyle = '#e9ddca'; ctx.lineWidth = 1; ctx.stroke()
-  ctx.fillStyle = '#c05a3c'
+  ctx.strokeStyle = '#eae1d4'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.fillStyle = '#b0472b'
   ctx.font = `bold 30px ${FONT}`
   ctx.fillText('家里吃点啥 · 购物清单', PAD + 24, 76)
-  ctx.fillStyle = '#948576'
+  ctx.fillStyle = '#6f6357'
   ctx.font = `16px ${FONT}`
     ctx.fillText(`${scopeTitle.value} · ${people.value} 人份 · 共 ${list.value.length} 项 · ${sourceOrders.value.length} 道菜`, PAD + 24, 106)
 
@@ -220,13 +220,13 @@ function buildImage() {
   for (const g of shown) {
     // 每个区域一个色条，逛超市时按颜色找得到
     const accent = {
-      蔬果: '#6d9177', 肉蛋水产: '#c0685f', 豆制品: '#b08a5a',
-      主食: '#8b7ba8', 调味料: '#cf9a55',
-    }[g.key] || '#cf9a55'
+      蔬果: '#467457', 肉蛋水产: '#a8503a', 豆制品: '#96702f',
+      主食: '#7d6fa3', 调味料: '#8a5f1f',
+    }[g.key] || '#8a5f1f'
     // 分组色条 + 标题
     roundRect(ctx, PAD, y + 2, 6, 24, 3)
     ctx.fillStyle = accent; ctx.fill()
-    ctx.fillStyle = '#3c3229'
+    ctx.fillStyle = '#2e2a26'
     ctx.font = `bold 22px ${FONT}`
     ctx.fillText(`${g.key}（${g.items.length}）`, PAD + 18, y + 22)
     y += GROUP_HEAD
@@ -234,28 +234,28 @@ function buildImage() {
     for (const item of g.items) {
       const done = checkedToday(item.text)
       roundRect(ctx, PAD, y, W - PAD * 2, ROW - 6, 10)
-      ctx.fillStyle = done ? '#f0ebe2' : '#fffdf9'; ctx.fill()
-      ctx.strokeStyle = '#eee3d2'; ctx.lineWidth = 1; ctx.stroke()
+      ctx.fillStyle = done ? '#faf6ef' : '#fffdf9'; ctx.fill()
+      ctx.strokeStyle = '#f3ece1'; ctx.lineWidth = 1; ctx.stroke()
       // 勾选框
-      ctx.strokeStyle = done ? '#6d9177' : '#dccbb2'; ctx.lineWidth = 2
+      ctx.strokeStyle = done ? '#467457' : '#dccfbc'; ctx.lineWidth = 2
       ctx.strokeRect(PAD + 14, y + 11, 18, 18)
       if (done) {
-        ctx.fillStyle = '#6d9177'
+        ctx.fillStyle = '#467457'
         ctx.font = `bold 16px ${FONT}`
         ctx.fillText('✓', PAD + 17, y + 25)
       }
-      ctx.fillStyle = done ? '#948576' : '#3c3229'
+      ctx.fillStyle = done ? '#6f6357' : '#2e2a26'
       ctx.font = `19px ${FONT}`
       const prefix = item.inPantry ? '🧊 ' : ''
       const nameW = ctx.measureText(prefix + item.text).width
       ctx.fillText(prefix + item.text, PAD + 46, y + 26)
       if (item.amount) {
-        ctx.fillStyle = '#948576'
+        ctx.fillStyle = '#6f6357'
         ctx.font = `15px ${FONT}`
         ctx.fillText(`· ${item.amount}`, PAD + 46 + nameW + 10, y + 26)
       }
       if (item.count > 1) {
-        ctx.fillStyle = '#c05a3c'
+        ctx.fillStyle = '#b0472b'
         ctx.font = `bold 16px ${FONT}`
         ctx.fillText(`×${item.count}`, W - PAD - 54, y + 26)
       }
@@ -265,7 +265,7 @@ function buildImage() {
   }
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#948576'
+  ctx.fillStyle = '#6f6357'
   ctx.font = `15px ${FONT}`
   ctx.fillText('今天也要好好吃饭  ·  家里吃点啥', W / 2, H - 26)
   previewHeight.value = H * dpr

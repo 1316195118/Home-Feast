@@ -41,7 +41,7 @@ function build() {
   canvas.height = H
   const ctx = canvas.getContext('2d')
 
-  ctx.fillStyle = '#fbf6ee'
+  ctx.fillStyle = '#faf6ef'
   ctx.fillRect(0, 0, W, H)
   // 细点纹，跟购物清单/周菜单一套纸感
   ctx.fillStyle = 'rgba(160,130,100,0.055)'
@@ -49,25 +49,25 @@ function build() {
     for (let y = 12; y < H; y += 22) ctx.fillRect(x, y, 1.5, 1.5)
   }
   // 顶部色带
-  ctx.fillStyle = '#b4473c'
+  ctx.fillStyle = '#b0472b'
   ctx.fillRect(0, 0, W, 8)
 
-  ctx.fillStyle = '#3c3229'
+  ctx.fillStyle = '#2e2a26'
   ctx.font = `bold 38px ${FONT}`
   ctx.fillText('🍚 今天吃什么', PAD, 76)
   ctx.font = `20px ${FONT}`
-  ctx.fillStyle = '#8a7a68'
+  ctx.fillStyle = '#6f6357'
   ctx.fillText(props.today || '', PAD, 112)
 
   let y = 162
   for (const row of rows) {
-    ctx.fillStyle = '#b4473c'
+    ctx.fillStyle = '#b0472b'
     ctx.font = `bold 23px ${FONT}`
     ctx.fillText(row.label, PAD, y)
     y += 38
     ctx.font = `21px ${FONT}`
     for (const item of row.items) {
-      ctx.fillStyle = '#3c3229'
+      ctx.fillStyle = '#2e2a26'
       ctx.fillText('• ' + item, PAD + 8, y)
       y += 34
     }
@@ -78,12 +78,12 @@ function build() {
   ctx.fillStyle = 'rgba(180,71,60,0.10)'
   ctx.fillRect(PAD, y, W - PAD * 2, 62)
   ctx.font = `bold 20px ${FONT}`
-  ctx.fillStyle = '#b4473c'
+  ctx.fillStyle = '#b0472b'
   const chef = props.chefs.map((m) => m.name).join('、') || '未定'
   const wash = props.washers.map((m) => m.name).join('、') || '未定'
   ctx.fillText(`👨‍🍳 ${chef}      🧽 ${wash}`, PAD + 16, y + 40)
   ctx.font = `15px ${FONT}`
-  ctx.fillStyle = '#9b8b7b'
+  ctx.fillStyle = '#6f6357'
   ctx.fillText('家里吃点啥 · 大家一起来定', PAD, H - 18)
 
   previewHeight.value = H

@@ -76,7 +76,7 @@ export function applyTheme(animate = false) {
   if (dark) html.dataset.theme = 'dark'
   else delete html.dataset.theme
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', dark ? '#181410' : '#fbf6ee')
+  if (meta) meta.setAttribute('content', dark ? '#171310' : '#faf6ef')
 }
 
 // 大字模式：只改 html 根字号，所有 rem 一起缩放，不动任何组件布局。

@@ -218,7 +218,7 @@ export const avatarGroups = [
   { label: '兴趣', items: ['⚽', '🎮', '🎨', '🎵', '📚', '🚴', '🌻', '✈️', '🧩', '🎯', '🏀', '🎸'] },
 ]
 export const avatarChoices = avatarGroups.flatMap((g) => g.items)
-export const colorChoices = ['#d9a066', '#cf8b9b', '#7fa98d', '#8d9bc4', '#c59a6d', '#a98bb5']
+export const colorChoices = ['#c2705a', '#cf9a6b', '#7fa08c', '#8b9bbf', '#b98aa8', '#a89a86']
 
 // 家庭口味避雷：预设一批常见忌口，成员可多选也可自定义
 export const avoidChoices = [

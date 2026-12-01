@@ -55,7 +55,7 @@ export function sparkleFromEvent(event, emoji) {
 }
 
 // 彩带用站内已有的品牌色系，纯色小块 + CSS 图形，不涉及任何图片 / 图标库素材
-const CONFETTI_COLORS = ['#c25a3a', '#e0a458', '#6d9b6d', '#7b8fc4', '#d47f9e', '#f2dfc4']
+const CONFETTI_COLORS = ['#b0472b', '#d9a066', '#6d9177', '#8393c0', '#c48ba8', '#e8d9c3']
 
 /** 成功时撒一小把彩带：12 个预置色块向外抛洒并旋转下落，1 秒后淡出 */
 export function celebrate(x, y, count = 12) {

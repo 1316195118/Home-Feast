@@ -1,32 +1,36 @@
-/* 设计令牌：改配色只需要动这个文件。暖米纸 + 番茄红 + 鼠尾草绿。 */
+/* 设计令牌：改配色只需要动这个文件。
+   暖色食物风（精细版）：米白纸感 + 番茄砖红 + 鼠尾草绿。
+   相比初版：纸底去掉一层黄、砖红提纯、正文压深、琥珀与绿都加深到可当文字用，
+   线条与阴影统一到同一支暖棕，不再各自偏色。 */
 :root {
-  --paper: #fbf6ee;
-  --paper-deep: #f5ecdd;
+  --paper: #faf6ef;
+  --paper-deep: #f3ece1;
   --surface: #fffdf9;
-  --surface-soft: #fdf7ee;
-  --ink: #3c3229;
-  --ink-soft: #62564a;
-  --placeholder: #6c5d4e;
-  /* 辅助文字在 paper-deep 上也保持 4.5:1 以上，小字不糊在米色纸面上 */
-  --muted: #756454;
-  --line: #e9ddca;
-  --line-strong: #dccbb2;
+  --surface-soft: #fbf6ee;
+  --ink: #2e2a26;
+  --ink-soft: #574f46;
+  /* 占位符与次级文字都过 AA：在输入框暖白填充上仍有 5:1，小字不发灰 */
+  --placeholder: #776a5d;
+  --muted: #6f6357;
+  --line: #eae1d4;
+  --line-strong: #dccfbc;
 
-  /* 白字在番茄砖红上约 5.06:1；基础链接在米白底上也达到 WCAG AA */
-  --brand: #b64f32;
-  --brand-dark: #a4462c;
-  --brand-soft: #f8e5d9;
-  --green: #6d9177;
-  --green-soft: #e5efe6;
-  --amber: #cf9a55;
-  --amber-soft: #f8ecd8;
+  /* 白字在砖红上 5.47:1；砖红当正文放米白底上 5.15:1，两处都过 AA */
+  --brand: #b0472b;
+  --brand-dark: #963b23;
+  --brand-soft: #f9e7dc;
+  --green: #467457;
+  --green-soft: #e6f0e6;
+  --amber: #8a5f1f;
+  --amber-soft: #f8eeda;
 
   --radius-lg: 22px;
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow-sm: 0 2px 8px rgba(96, 70, 44, 0.06);
-  --shadow: 0 10px 28px rgba(96, 70, 44, 0.09);
-  --shadow-lg: 0 24px 60px rgba(72, 50, 30, 0.18);
+  /* 阴影统一用同一支暖棕，透明度分三档，避免深一块浅一块 */
+  --shadow-sm: 0 2px 8px rgba(72, 54, 36, 0.06);
+  --shadow: 0 10px 28px rgba(72, 54, 36, 0.09);
+  --shadow-lg: 0 24px 60px rgba(58, 42, 26, 0.18);
 
   /* 动效令牌：时长 / 缓动分级，组件统一引用，避免散落的魔法数字 */
   --dur-instant: 90ms;
@@ -72,58 +76,66 @@
   --badge-bg-strong: rgba(255, 253, 249, 0.94);
   --badge-line: rgba(255, 255, 255, 0.62);
   --glass-bg: rgba(255, 253, 249, 0.82);
-  --topbar-bg: rgba(251, 246, 238, 0.97);
-  --input-bg: rgba(255, 253, 249, 0.85);
+  --topbar-bg: rgba(250, 246, 239, 0.94);
+  --input-bg: rgba(255, 253, 249, 0.9);
   --on-brand: #fff;
+  --toast-bg: #2e2a26;
+  --scrim: rgba(46, 34, 25, 0.42);
 
   /* 语义扩展色：错误、强调绿字、冰箱标签、hero 渐变。统一收口，
      深色模式只需在下方 html[data-theme="dark"] 覆盖，组件不逐个写死。 */
-  --error: #a9462e;
+  --error: #9e3b26;
   --error-soft: #f7e3dc;
-  --green-ink: #42674e;
-  --green-dark: #4e7a5a;
-  --green-dark-bg: #eef6ef;
-  --pantry-ink: #3d6b60;
+  --green-ink: #3f6b4f;
+  --green-dark: #416b52;
+  --green-dark-bg: #eaf3ec;
+  --pantry-ink: #33625a;
   --pantry-bg: #dceae6;
-  --hero-1: #f7e6d2;
-  --hero-2: #fbf3e7;
-  --hero-3: #e9efe4;
+  /* hero 渐变：三档同一暖色系，右边带一丝鼠尾草绿，幅度比初版更轻 */
+  --hero-1: #f8e8d5;
+  --hero-2: #fcf4e9;
+  --hero-3: #eef0e2;
+  /* 「系统」类分组用暖棕，和砖红区分开 */
+  --accent-system: #7f5c3a;
+  --accent-system-soft: #f3e7d7;
 }
 
-/* 深色主题：暖深棕底 + 提亮的番茄红，保持与浅色同一套视觉语言 */
+/* 深色主题：暖深棕底 + 提亮的砖红，保持与浅色同一套视觉语言 */
 html[data-theme="dark"] {
-  --paper: #181410;
-  --paper-deep: #221c16;
-  --surface: #262019;
-  --surface-soft: #2e271e;
-  --ink: #f3eadc;
-  --ink-soft: #d9cbb8;
-  --placeholder: #c8b8a3;
+  --paper: #171310;
+  --paper-deep: #201b16;
+  --surface: #251f19;
+  --surface-soft: #2d261e;
+  --ink: #f4ece0;
+  --ink-soft: #d7cab8;
+  --placeholder: #b6a793;
   /* 比浅色版更亮一档：深色卡片上小字（备注/来源/时间）读起来不吃力 */
-  --muted: #b5a692;
-  --line: #3c342a;
-  --line-strong: #574b3c;
+  --muted: #b0a18d;
+  --line: #3b332a;
+  --line-strong: #55483a;
 
-  --brand: #e08a63;
-  --brand-dark: #f2a984;
-  --brand-soft: #47291e;
-  --green: #92c39f;
-  --green-soft: #26382b;
-  --amber: #e3ba79;
-  --amber-soft: #3b301f;
+  --brand: #e68f68;
+  --brand-dark: #f2ab86;
+  --brand-soft: #45281d;
+  --green: #8fc29b;
+  --green-soft: #24352a;
+  --amber: #d9ac6d;
+  --amber-soft: #3a2e1b;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
 
-  --surface-solid: #2e271e;
-  --badge-bg: rgba(40, 34, 26, 0.55);
-  --badge-bg-strong: rgba(52, 44, 34, 0.94);
-  --badge-line: rgba(255, 255, 255, 0.2);
-  --glass-bg: rgba(38, 32, 25, 0.86);
-  --topbar-bg: rgba(24, 20, 16, 0.97);
-  --input-bg: rgba(38, 32, 25, 0.86);
-  --on-brand: #20180f;
+  --surface-solid: #2d261e;
+  --badge-bg: rgba(37, 31, 25, 0.55);
+  --badge-bg-strong: rgba(48, 40, 31, 0.94);
+  --badge-line: rgba(255, 255, 255, 0.18);
+  --glass-bg: rgba(37, 31, 25, 0.86);
+  --topbar-bg: rgba(23, 19, 16, 0.94);
+  --input-bg: rgba(37, 31, 25, 0.86);
+  --on-brand: #1e150e;
+  --toast-bg: #2d261e;
+  --scrim: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 
   /* 深色模式下的语义扩展色：整体提亮，保证在深底上仍有足够对比度 */
@@ -134,9 +146,11 @@ html[data-theme="dark"] {
   --green-dark-bg: #243a2c;
   --pantry-ink: #8fc7b6;
   --pantry-bg: #233a35;
-  --hero-1: #3a2c1f;
-  --hero-2: #2c241b;
-  --hero-3: #2a322a;
+  --hero-1: #342a20;
+  --hero-2: #2a231b;
+  --hero-3: #29312a;
+  --accent-system: #b79b7c;
+  --accent-system-soft: #2f261c;
 }
 
 /* 毛玻璃回退：不支持 backdrop-filter 的旧浏览器/低端机上，半透明面板会「透脏」，
