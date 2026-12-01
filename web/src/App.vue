@@ -1078,6 +1078,32 @@ function installRealtime() {
   window.addEventListener('focus', flushRemoteRefresh)
 }
 
+// iOS 主屏更新后偶发「外壳在、内容空」：tab 栏正常但主内容区一片空白，
+// 没有报错、也没有错误态。这里在首屏数据就绪后做一次体检，发现主区域真的
+// 没高度就带一次性参数重新导航（用 sessionStorage 限一次，避免刷新循环）。
+function selfHealOnce() {
+  try {
+    const key = 'fm.selfheal'
+    const n = Number(sessionStorage.getItem(key) || 0)
+    if (n >= 1) return
+    sessionStorage.setItem(key, String(n + 1))
+  } catch { return } // 隐私模式下拿不到 sessionStorage 就不自愈，避免无限刷新
+  const url = new URL(window.location.href)
+  url.searchParams.set('u', Date.now().toString(36))
+  window.location.replace(url.toString())
+}
+watch(() => state.ready, (ready) => {
+  if (!ready) return
+  setTimeout(() => {
+    const main = document.querySelector('.main')
+    if (main && main.getBoundingClientRect().height >= 40) {
+      try { sessionStorage.removeItem('fm.selfheal') } catch {}
+      return
+    }
+    selfHealOnce()
+  }, 1500)
+}, { immediate: true })
+
 onMounted(() => {
   pullRefresh.install()
   window.addEventListener('fm:locked', onLocked)

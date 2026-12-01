@@ -102,13 +102,23 @@ await sleep(1800)
 await ev(`document.querySelector('.sc-name')?.scrollIntoView({block:'center'})`)
 await sleep(500)
 await shot('phone-settings-name')
+// 家的名字改成「整行按钮 + 弹窗编辑」形态：卡上量按钮，弹窗里量输入框与保存键
 const nameRow = await ev(`(()=>{
   const c=document.querySelector('.sc-name'); if(!c) return 'no-card';
-  const input=c.querySelector('input'); const btn=c.querySelector('.btn');
-  const ir=input.getBoundingClientRect(), br=btn.getBoundingClientRect();
-  return JSON.stringify({cardH:Math.round(c.getBoundingClientRect().height), inputH:Math.round(ir.height), btnH:Math.round(br.height)});
+  const btn=c.querySelector('.cuisine-manage-btn');
+  return JSON.stringify({cardH:Math.round(c.getBoundingClientRect().height), btnH:btn?Math.round(btn.getBoundingClientRect().height):null});
 })()`)
 console.log('name-card', nameRow)
+await ev(`document.querySelector('.sc-name .cuisine-manage-btn')?.click()`)
+await sleep(800)
+const nameModal = await ev(`(()=>{
+  const m=document.querySelector('.modal'); if(!m) return 'no-modal';
+  const input=m.querySelector('input'), btn=m.querySelector('.modal-foot .btn-primary');
+  return JSON.stringify({inputH:input?Math.round(input.getBoundingClientRect().height):null, saveH:btn?Math.round(btn.getBoundingClientRect().height):null});
+})()`)
+console.log('name-modal', nameModal)
+await ev(`document.querySelector('.modal-head .icon-btn')?.click()`)
+await sleep(500)
 await ev(`document.querySelector('.sc-update')?.scrollIntoView({block:'center'})`)
 await sleep(700)
 await shot('phone-settings-update')

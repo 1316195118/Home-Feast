@@ -818,16 +818,6 @@ body.is-standalone .topbar { padding-top: env(safe-area-inset-top, 0px); }
   line-height: 1.45;
 }
 .menu-order-context b { color: var(--brand-dark); }
-/* 点为哪一餐：菜谱页的餐次入口，选项来自设置的用餐时段。
-   高度跟其他 chip 一致（44px 触控目标），字号压小保持视觉轻。 */
-.menu-meal-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.menu-meal-chips .chip-meal {
-  min-height: 44px;
-  padding: 0 13px;
-  font-size: .78rem;
-  font-weight: 700;
-  border-radius: 999px;
-}
 /* 没菜的菜系弱化显示，不删除（避免用户以为菜系没了） */
 .cuisine-chip.is-empty {
   color: var(--muted);

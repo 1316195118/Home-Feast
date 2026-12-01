@@ -39,6 +39,16 @@ app.mount('#app')
 // 挂上之后不再显示「加载慢 / 重新加载」，避免误报。
 window.__fmMounted = true
 
+// 更新/自愈重载会带一个一次性的 ?u=时间戳 强制走新导航，拿到首屏后把它抹掉，
+// 免得留在地址栏和浏览历史里（分享、收藏时看着脏）。
+try {
+  const clean = new URL(window.location.href)
+  if (clean.searchParams.has('u')) {
+    clean.searchParams.delete('u')
+    window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`)
+  }
+} catch { /* 老浏览器忽略 */ }
+
 // PWA：正式构建注册离线缓存；注册失败（非 HTTPS 局域网等）静默降级，不影响正常使用。
 // 开发模式主动注销旧 SW，否则它会缓存未带 hash 的源码模块，导致 HMR 混用两套 Vue。
 // 检测到新版本时不再静默替换，而是广播 'sw-update' 事件，由页面弹「更新」提示，
@@ -74,7 +84,12 @@ if ('serviceWorker' in navigator) {
       // 新资源，刷新只会把首屏 bootstrap / SSE 重建一次。只有用户确认升级后的
       // SKIP_WAITING 接管才刷新。
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloadingForUpdate) location.reload()
+        if (!reloadingForUpdate) return
+        // iOS 主屏（standalone）下 location.reload() 有时只重绘不重新导航，
+        // 会停在「外壳在、内容空」的半渲染状态。带一个一次性参数强制走新导航。
+        const url = new URL(window.location.href)
+        url.searchParams.set('u', Date.now().toString(36))
+        window.location.replace(url.toString())
       })
     })
   }

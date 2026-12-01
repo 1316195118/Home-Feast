@@ -7,42 +7,26 @@ import PantryFridge from './PantryFridge.vue'
 import OrderPanel from './OrderPanel.vue'
 import PantryImage from './PantryImage.vue'
 import DishDetail from './DishDetail.vue'
-import { normalizeMeals, isCuisineHidden, pantryGroups, pantryVisual, pantryMatches, normalizeIngredient, hasDishImage, dishImage, friendlyDate, pantryExpiry, isMealExpired, storageGet } from '../utils'
+import { normalizeMeals, isCuisineHidden, pantryGroups, pantryVisual, pantryMatches, normalizeIngredient, hasDishImage, dishImage, friendlyDate, pantryExpiry, storageGet } from '../utils'
 import { getRecipe } from '../recipes'
 import { useModalBehavior } from '../modal'
 import { cacheThumb, thumbCacheEpoch, THUMB_CACHE } from '../thumb-cache'
 
 const { state, actions, pending } = inject('app')
+const mealLabel = computed(() => {
+  const key = state.mealPick || state.meal
+  return normalizeMeals(state.meals).find((m) => m.key === key)?.label || ''
+})
 const orderContext = computed(() => {
   const date = state.selectedDate || state.today
   const base = new Date(`${state.today}T12:00:00`)
   const target = new Date(`${date}T12:00:00`)
   const offset = Math.round((target - base) / 86400000)
   const pretty = friendlyDate(date) // 今天自带「· 今天」后缀，别再叠加
-  if (offset === 0) return pretty
-  return `${offset === 1 ? '明天' : offset === 2 ? '后天' : ''} · ${pretty}`.replace(/^ · /, '')
+  const day = offset === 0 ? pretty : `${offset === 1 ? '明天' : offset === 2 ? '后天' : ''} · ${pretty}`.replace(/^ · /, '')
+  // 餐次只在「已下单」里改，这里明确写清这一餐会落到哪一餐，避免点完不知道去哪了
+  return mealLabel.value ? `${day} · ${mealLabel.value}` : day
 })
-
-// 点为哪一餐：用设置里的用餐时段（早/午/晚可自定义），与首页同一套上下文。
-// 之前菜谱页没有餐次入口，点菜只能落到「此刻时段」——切到明天的早餐再点菜，
-// 菜会静默进晚餐，看起来就像「又回到今天」。
-const meals = computed(() => normalizeMeals(state.meals))
-const activeMeal = computed(() => state.mealPick || state.meal)
-function tomorrowISO() {
-  const d = new Date(`${state.today}T12:00:00`)
-  d.setDate(d.getDate() + 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-function pickMeal(key) {
-  const meal = meals.value.find((item) => item.key === key)
-  if (!meal) return
-  actions.setMealPick(key)
-  // 与首页一致：这一餐已过饭点就顺势切到明天，避免点完又落回今天的餐里
-  if (isMealExpired(key, state.now, state.meals)) {
-    actions.selectDate(tomorrowISO())
-    actions.toast(`今天的${meal.label}已过，已切到明日${meal.label}`, 'info')
-  }
-}
 const activeCuisine = ref('all')
 const keyword = ref('')
 // 输入框保持即时响应（清空按钮/高亮），但过滤 237 道菜 + 48 卡片 diff 做 180ms 防抖：
@@ -840,13 +824,6 @@ async function savePantry() {
         <div class="section-sub">{{ state.dishes.length }} 道菜 · {{ state.cuisines.length }} 个菜系</div>
         <div class="menu-order-bar">
           <div class="menu-order-context"><AppIcon name="today" :size="14" /> 正在为 <b>{{ orderContext }}</b> 点菜</div>
-          <div class="menu-meal-chips" role="group" aria-label="点为哪一餐">
-            <button
-              v-for="m in meals" :key="m.key" type="button" class="chip chip-meal"
-              :class="{ active: activeMeal === m.key }" :aria-pressed="activeMeal === m.key"
-              @click="pickMeal(m.key)"
-            >{{ m.label }}</button>
-          </div>
         </div>
       </div>
       <div class="menu-head-actions">
