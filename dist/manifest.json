@@ -1,31 +1,31 @@
 {
-  "version": "1.0.6.8",
-  "publishedAt": "2026-12-02T01:47:26",
-  "note": "**修复** 手机端设置页卡片大片空白：版本更新、关于与版权等内容少的卡不再被同行最高卡撑开，按钮紧贴内容",
+  "version": "1.0.6.9",
+  "publishedAt": "2026-12-05T23:23:58",
+  "note": "**新增** 卡片光效：发光分割线、菜品卡聚光灯与 3D 微倾斜、今日主卡渐变描边、深色模式光晕；立即更新按钮跑马灯描边；菜品图加载时的微光提示。\n**优化** 光效只在桌面端与重点卡片生效，手机和开启减少动效的设备自动退化。",
   "files": {
     "amd64": {
       "name": "menu-linux-amd64",
-      "sha256": "58c628581162516a24743ad8a53f4645f95d4e2c7b82b04e06de4e0f2433f4a1",
-      "size": 20844704,
+      "sha256": "6035d81733ae65c73b7d7312affbaffc7252c026e5fecd75a5572c9b77af3170",
+      "size": 20852896,
       "gz": "menu-linux-amd64.gz",
-      "gzSha256": "3976c82b06d6bfc542327c0e4b6414b61def98e47c34190f581e27359df7b3c4",
-      "gzSize": 14291045
+      "gzSha256": "34371b3a946377d1b2d61281e2777329befd491552d88c7acf3dcc128f50ddd0",
+      "gzSize": 14294210
     },
     "arm64": {
       "name": "menu-linux-arm64",
-      "sha256": "56f66d8862d686a34bf34318bb4d4d5a886be5b2ac04b650cc9ad8a46dbb3d6f",
+      "sha256": "b32f283ab07b4273367d2acb4dd3dd1887634dea058912a451c63be3b003dc06",
       "size": 20119712,
       "gz": "menu-linux-arm64.gz",
-      "gzSha256": "930f0bb4ac3fc528afea4170ff0d61261576384e3e04b1ffbd35e0a27a1ad251",
-      "gzSize": 13880418
+      "gzSha256": "de07399ab27ba65a1757d9f0325aa7eeb569c5713244dd3cffb88d6d1b2239fc",
+      "gzSize": 13882483
     },
     "armv7": {
       "name": "menu-linux-armv7",
-      "sha256": "a751a60a47605b076be817a13519e7b3cf6fdde0dd028e22bbbf85ee94722f1b",
+      "sha256": "52688171d3cfdd7cb51d1960f0b794e334b4f83c244a6015a73bdceccf17a114",
       "size": 20512928,
       "gz": "menu-linux-armv7.gz",
-      "gzSha256": "73737c32b08b739b6752552926867a26aa2f92f52683ba884b38483bd60aeac5",
-      "gzSize": 14105245
+      "gzSha256": "42449b2924694c7b71ecf00db702af9bfbf775918386731f0fe13c8a775a5883",
+      "gzSize": 14107778
     }
   }
 }

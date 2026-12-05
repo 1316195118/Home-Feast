@@ -3,6 +3,7 @@ import App from './App.vue'
 import { installRipple } from './ripple'
 import { installAudioUnlock } from './audio'
 import { installTheme } from './theme'
+import { initCardEffects } from './card-effects'
 
 // 样式按职责分层，后面的文件只做加法：先令牌、再基础、再组件、最后版面。
 import './styles/tokens.css'
@@ -10,10 +11,13 @@ import './styles/base.css'
 import './styles/components.css'
 import './styles/screens.css'
 import './styles/legal.css'
+// 卡片光效放最后，只覆盖它负责的那几条（分割线、聚光灯、描边、光晕）
+import './styles/effects.css'
 
 installRipple()
 installAudioUnlock() // 首次用户手势里解锁 AudioContext，音效才能自动播
 installTheme()       // 在挂载前定好主题，避免首屏闪一下白
+initCardEffects()    // 桌面端菜品卡的聚光灯与微倾斜；触屏自动跳过
 
 // iOS PWA 全屏检测：Safari 提供 navigator.standalone，Chrome 等用 display-mode。
 // 挂载前打标，让 CSS 能可靠地给顶栏留刘海安全区（媒体查询在旧 iOS 上不可靠）。

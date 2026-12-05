@@ -1,0 +1,157 @@
+/* ============================================================
+   卡片光效：按「光只给需要点的卡片」的原则挑的 5 个
+   1. 发光分割线——菜品图 / 设置项之间的细线，中间亮、两端渐隐
+   2. 聚光灯——桌面端菜品卡，光标位置一团暖光跟着走
+   3. 3D 微倾斜——桌面端菜品卡不超过 6°，像拿在手里翻看（JS 驱动）
+   4. 渐变描边——今日主卡 1px 品牌色到透明的边，其余卡片保持灰边
+   5. 光晕——深色模式下主卡背后品牌柔光，浅色页面不发光
+   6. 跑马灯描边——只给「立即更新」按钮，一段亮光沿边循环
+   7. 图片 Shimmer——菜品图没加载出来时的一道微光，加载完即消失
+   触屏（hover:none）与「减少动效」偏好下自动退化，不做任何光效。
+   ============================================================ */
+
+/* ---------- 1. 发光分割线 ---------- */
+.dish-photo { border-bottom-color: transparent; }
+.dish-photo::before {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--line-strong) 82%, var(--brand)) 18%,
+    color-mix(in srgb, var(--line-strong) 86%, var(--brand)) 50%,
+    color-mix(in srgb, var(--line-strong) 82%, var(--brand)) 82%,
+    transparent 100%
+  );
+  pointer-events: none; z-index: 2;
+}
+
+/* 设置项：分组行下方的线同样中间亮、两端收掉，分组之间不再是一条死板的灰线 */
+.setting-card { border-bottom-color: transparent; }
+.setting-card::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--section-accent, var(--brand)) 16%, var(--line-strong)) 16%,
+    color-mix(in srgb, var(--section-accent, var(--brand)) 24%, var(--line-strong)) 50%,
+    color-mix(in srgb, var(--section-accent, var(--brand)) 16%, var(--line-strong)) 84%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+/* ---------- 2. 聚光灯 ---------- */
+.dish-card { --mx: 50%; --my: 38%; }
+.dish-card::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(
+    200px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--brand) 11%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-mid) var(--ease);
+  pointer-events: none; z-index: 3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dish-card:hover::after { opacity: 1; }
+  /* 只在这一张卡上提示浏览器提前分层，倾斜时不被文字重排拖慢 */
+  .dish-card:hover { will-change: transform; }
+}
+
+/* ---------- 3. 3D 微倾斜 ---------- */
+@media (hover: hover) and (pointer: fine) {
+  /* 跟手要快：倾斜用短过渡，阴影与描边保持原来的节奏 */
+  .dish-card { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-mid) var(--ease), border-color var(--dur-mid) var(--ease); }
+}
+
+/* ---------- 4. 渐变描边：今日主卡 ---------- */
+.today-hero { border-color: transparent; }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .today-hero::before {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--brand) 0%,
+      color-mix(in srgb, var(--brand) 42%, transparent) 14%,
+      transparent 38%,
+      transparent 66%,
+      color-mix(in srgb, var(--brand) 38%, transparent) 88%,
+      var(--brand) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none; z-index: 3;
+  }
+}
+
+/* ---------- 5. 光晕：只在深色模式 ---------- */
+html[data-theme="dark"] .today-hero {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent),
+    0 22px 64px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+html[data-theme="dark"] .panel {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 6%, transparent),
+    0 14px 42px color-mix(in srgb, var(--brand) 9%, transparent);
+}
+
+/* ---------- 6. 跑马灯描边：只给「立即更新」按钮 ---------- */
+/* 边框底色压暗，只有一小段亮光沿边跑；按钮只在「发现新版本」时出现，
+   平时页面上没有任何常驻动画。 */
+@property --marquee-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.update-now-btn { position: relative; }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .update-now-btn::after {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+    background: conic-gradient(
+      from var(--marquee-angle),
+      rgba(38, 30, 24, 0.36) 0deg 286deg,
+      rgba(255, 238, 214, 0.9) 300deg,
+      #ffffff 316deg,
+      rgba(255, 238, 214, 0.9) 334deg,
+      rgba(38, 30, 24, 0.36) 348deg 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: update-marquee 4.2s linear infinite;
+  }
+}
+@keyframes update-marquee { to { --marquee-angle: 360deg; } }
+
+/* ---------- 7. 图片加载 Shimmer：只覆盖还没加载出来的菜品图 ---------- */
+/* 首屏骨架已有微光；这里补的是「图片本身」的等待反馈，加载完即消失。
+   延后 0.35s 才亮，多数图在局域网里早就加载完，不会满屏一起闪。 */
+.dish-card:not(.is-multi-picked) .dish-photo:has(img:not(.is-loaded))::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 18%, rgba(255, 247, 236, 0.62) 42%, transparent 66%);
+  background-size: 220% 100%;
+  animation: photo-shimmer 1.5s linear 0.35s infinite both;
+  pointer-events: none;
+}
+@keyframes photo-shimmer {
+  from { background-position: 190% 0; }
+  to { background-position: -70% 0; }
+}
+
+/* 减少动效：聚光灯、倾斜、跑马灯、微光都不参与，只保留静态描边与分割线 */
+@media (prefers-reduced-motion: reduce) {
+  .dish-card::after { display: none; }
+  .update-now-btn::after { animation: none; }
+  .dish-card .dish-photo:has(img:not(.is-loaded))::after { animation: none; }
+}
